@@ -6,8 +6,8 @@ metadata:
 spec:
   interval: 24h
   ref:
-    tag: v0.12.0
-    commit: b5516301e48f8e50cb18368e457779d01796119b
+    tag: v0.12.1
+    commit: f72897c68e38185aeca848952d10a094054642ba
   url: https://github.com/alex1989hu/kubelet-serving-cert-approver.git
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1

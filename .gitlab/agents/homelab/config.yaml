@@ -1,0 +1,5 @@
+ci_access:
+  projects:
+    - id: KakatkarAkshay/homelab
+flux:
+  webhook_receiver_url: http://webhook-receiver.flux-system.svc.cluster.local

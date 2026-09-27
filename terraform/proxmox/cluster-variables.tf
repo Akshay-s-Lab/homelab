@@ -108,14 +108,14 @@ variable "proxmox_lb_vlan" {
   }
 }
 
-variable "github_owner" {
-  description = "GitHub account that owns the homelab repository."
+variable "gitlab_owner" {
+  description = "GitLab namespace that owns the homelab repository."
   type        = string
   default     = "KakatkarAkshay"
 }
 
-variable "github_repository" {
-  description = "Name of the homelab GitHub repository."
+variable "gitlab_repository" {
+  description = "Name of the homelab GitLab repository."
   type        = string
   default     = "homelab"
 }

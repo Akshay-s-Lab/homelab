@@ -3,7 +3,7 @@
 Home-side infrastructure: the Proxmox hosts on the LAN and the Kubernetes cluster running on them.
 
 The OCI-hosted cluster and its Terraform live separately in
-[cloudlab](https://github.com/KakatkarAkshay/cloudlab).
+[cloudlab](https://gitlab.com/KakatkarAkshay/cloudlab).
 
 ## Layout
 

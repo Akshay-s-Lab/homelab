@@ -14,3 +14,4 @@ resources:
   - volsync
   - metallb
   - longhorn
+  - gitlab-agent

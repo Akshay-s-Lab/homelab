@@ -30,6 +30,8 @@ variables:
   id_tokens:
     INFISICAL_AUTH_JWT:
       aud: homelab-terraform
+    TAILSCALE_AUTH_JWT:
+      aud: kQZyW9hnxp11CNTRL
   before_script:
     - apk add --no-cache bash ca-certificates curl jq openssh-client
     - export RUNNER_TEMP="$CI_PROJECT_DIR/.tmp"

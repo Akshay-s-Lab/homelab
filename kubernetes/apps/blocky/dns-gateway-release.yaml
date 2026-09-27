@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: application
-      version: 9.3.1
+      version: 9.3.2
       interval: 24h
       sourceRef:
         kind: HelmRepository

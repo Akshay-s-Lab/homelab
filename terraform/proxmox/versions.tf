@@ -11,11 +11,11 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.113"
+      version = "~> 0.114"
     }
     talos = {
       source  = "siderolabs/talos"
-      version = "~> 0.11.0"
+      version = "~> 0.12.0"
     }
     random = {
       source  = "hashicorp/random"

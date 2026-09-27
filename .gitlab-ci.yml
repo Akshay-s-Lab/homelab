@@ -60,7 +60,7 @@ terraform:
     - terraform -chdir=terraform/proxmox init -input=false -backend-config="tenancy_ocid=$TF_VAR_tenancy_1_ocid" -backend-config="user_ocid=$TF_VAR_tenancy_1_user_ocid" -backend-config="fingerprint=$TF_VAR_oci_fingerprint" -backend-config="private_key_path=$RUNNER_TEMP/oci_api_key.pem"
     - terraform -chdir=terraform/proxmox validate
     - terraform -chdir=terraform/proxmox plan -input=false -no-color -out=tfplan
-    - if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then terraform -chdir=terraform/proxmox apply -input=false -no-color tfplan; fi
+    - if [ "$CI_PIPELINE_SOURCE" = "push" ] && [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then terraform -chdir=terraform/proxmox apply -input=false -no-color tfplan; fi
 
 cluster-upgrade:
   extends: .terraform

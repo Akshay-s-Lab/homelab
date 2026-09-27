@@ -47,7 +47,7 @@ spec:
     copyMethod: Snapshot
     volumeSnapshotClassName: longhorn-snap
     storageClassName: longhorn
-    cacheCapacity: 5Gi
+    cacheCapacity: 50Gi
     cacheStorageClassName: longhorn
     moverSecurityContext:
       runAsUser: 0

@@ -19,8 +19,8 @@ spec:
     deployment:
       replicas: 2
       image:
-        repository: ghcr.io/kakatkarakshay/dns-credential-gateway
-        tag: 1.2.0@sha256:7360b4d547aec0260888e4c952507612d216a96e9d04a2d53fb4dd2079f41e9a
+        repository: registry.gitlab.com/kakatkarakshay/dns-credential-gateway
+        tag: 1.2.0@sha256:5cfeea004b3c3c1a7d9fef1ca3475eacfcbd11e27f55d6de1fcd0af91f85d45b
       args:
         - proxy
       env:

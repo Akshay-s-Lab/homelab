@@ -52,7 +52,7 @@ terraform:
   rules:
     - if: '$CI_MIGRATION_READY == "true" && $CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_MIGRATION_READY == "true" && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_MIGRATION_READY == "true" && $CI_PIPELINE_SOURCE == "web" && $RUN_TERRAFORM == "true"'
+    - if: '$CI_MIGRATION_READY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $RUN_TERRAFORM == "true"'
   script:
     - . .gitlab/ci/setup-tailscale.sh
     - curl --insecure --silent --show-error --output /dev/null --connect-timeout 10 https://192.168.20.2:8006/api2/json/version

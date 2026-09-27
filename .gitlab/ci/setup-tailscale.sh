@@ -11,3 +11,5 @@ tailscale up \
   --accept-routes \
   --hostname="gitlab-${CI_JOB_ID}"
 export ALL_PROXY=socks5://127.0.0.1:1055
+export NO_PROXY="127.0.0.1,localhost,.cloudflare.com,.github.com,.githubusercontent.com,.gitlab.com,.hashicorp.com,.infisical.com,.oraclecloud.com,.talos.dev,.terraform.io"
+export no_proxy="$NO_PROXY"

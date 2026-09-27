@@ -47,6 +47,29 @@ gitleaks:
   script:
     - gitleaks git --redact --verbose --log-opts="--all" .
 
+oidc-diagnostics:
+  stage: scan
+  image: alpine:3.23.3
+  id_tokens:
+    INFISICAL_AUTH_JWT:
+      aud: homelab-terraform
+    TAILSCALE_AUTH_JWT:
+      aud: kQZyW9hnxp11CNTRL
+  rules:
+    - if: '$RUN_OIDC_DIAGNOSTICS == "true"'
+  before_script:
+    - apk add --no-cache jq
+  script:
+    - |
+      decode_claims() {
+        payload="$(printf '%s' "$1" | cut -d. -f2 | tr '_-' '/+')"
+        padding=$(( (4 - ${#payload} % 4) % 4 ))
+        while [ "$padding" -gt 0 ]; do payload="${payload}="; padding=$((padding - 1)); done
+        printf '%s' "$payload" | base64 -d | jq '{iss, sub, aud, namespace_path, project_path, ref, ref_type, ref_path, ref_protected, pipeline_source}'
+      }
+      decode_claims "$INFISICAL_AUTH_JWT"
+      decode_claims "$TAILSCALE_AUTH_JWT"
+
 terraform:
   extends: .terraform
   stage: infrastructure

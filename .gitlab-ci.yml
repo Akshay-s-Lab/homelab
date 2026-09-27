@@ -49,7 +49,7 @@ gitleaks:
 
 oidc-diagnostics:
   stage: scan
-  image: alpine:3.23.3
+  image: alpine:3.24.2
   id_tokens:
     TAILSCALE_AUTH_JWT:
       aud: api.tailscale.com/TjcZRQKrDz11CNTRL-kQZyW9hnxp11CNTRL

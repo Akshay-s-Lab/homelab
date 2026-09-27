@@ -21,7 +21,6 @@ spec:
       image:
         repository: ghcr.io/kakatkarakshay/dns-credential-gateway
         tag: 1.2.0@sha256:7360b4d547aec0260888e4c952507612d216a96e9d04a2d53fb4dd2079f41e9a
-        digest: sha256:7360b4d547aec0260888e4c952507612d216a96e9d04a2d53fb4dd2079f41e9a
       args:
         - proxy
       env:

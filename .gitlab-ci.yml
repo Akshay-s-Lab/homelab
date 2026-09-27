@@ -16,6 +16,7 @@ variables:
   TF_VAR_gitlab_repository: "$CI_PROJECT_NAME"
   TF_VAR_infisical_auth_method: oidc
   TF_VAR_infisical_host: "$TF_VAR_INFISICAL_HOST"
+  TF_VAR_infisical_machine_identity_id: "$INFISICAL_MACHINE_IDENTITY_ID"
   TF_VAR_infisical_org_id: "$TF_VAR_INFISICAL_ORG_ID"
   TF_VAR_authentik_outpost_token: "$TF_VAR_AUTHENTIK_OUTPOST_TOKEN"
   TF_VAR_cloudflare_zone: "$TF_VAR_CLOUDFLARE_ZONE"

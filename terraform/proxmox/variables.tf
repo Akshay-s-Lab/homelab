@@ -137,6 +137,11 @@ variable "cloudflare_zone" {
   type        = string
 }
 
+variable "cloudflare_zone_id" {
+  description = "Cloudflare DNS zone ID the homelab publishes into."
+  type        = string
+}
+
 variable "homelab_public_ip" {
   description = "Static public IPv4 of the home connection, forwarded to the Traefik load balancer."
   type        = string

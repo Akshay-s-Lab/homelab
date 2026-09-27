@@ -54,7 +54,13 @@ terraform:
   resource_group: infrastructure
   rules:
     - if: '$CI_MIGRATION_READY == "true" && $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - terraform/proxmox/**/*
+        - cluster-versions.json
     - if: '$CI_MIGRATION_READY == "true" && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - terraform/proxmox/**/*
+        - cluster-versions.json
     - if: '$CI_MIGRATION_READY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $RUN_TERRAFORM == "true"'
   script:
     - . .gitlab/ci/setup-tailscale.sh

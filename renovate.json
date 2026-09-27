@@ -2,8 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    ":maintainLockFilesWeekly",
-    "helpers:pinGitHubActionDigests"
+    ":maintainLockFilesWeekly"
   ],
   "automerge": true,
   "prHourlyLimit": 5,
@@ -94,13 +93,6 @@
       "datasourceTemplate": "docker",
       "packageNameTemplate": "ghcr.io/siderolabs/kubelet",
       "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [".github/workflows/renovate.yml"],
-      "matchStrings": ["renovate-version: (?<currentValue>[^\\s]+)"],
-      "depNameTemplate": "ghcr.io/renovatebot/renovate",
-      "datasourceTemplate": "docker"
     }
   ]
 }

@@ -20,7 +20,7 @@ spec:
       replicas: 2
       image:
         repository: registry.gitlab.com/kakatkarakshay/dns-credential-gateway
-        tag: 1.2.0@sha256:5cfeea004b3c3c1a7d9fef1ca3475eacfcbd11e27f55d6de1fcd0af91f85d45b
+        tag: 1.2.1@sha256:df2dd80c723577214556f633483358edc7bd9e46bf36f6c0cf366696b74e737b
       args:
         - proxy
       env:

@@ -24,7 +24,6 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d+)\\.(?<build>\\d+)\\.(?<revision>\\d+)$"
     },
     {
-      "matchManagers": ["kubernetes"],
       "matchFileNames": ["**/gotk-components.yaml"],
       "enabled": false
     },

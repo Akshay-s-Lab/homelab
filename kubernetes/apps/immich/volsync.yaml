@@ -39,7 +39,6 @@ metadata:
   name: immich-library
   namespace: immich
 spec:
-  paused: true
   sourcePVC: immich-library
   trigger:
     schedule: "0 */6 * * *"

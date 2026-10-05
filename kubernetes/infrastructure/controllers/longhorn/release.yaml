@@ -30,7 +30,7 @@ spec:
       pollInterval: 300
     defaultSettings:
       createDefaultDiskLabeledNodes: false
-      defaultDataPath: /var/lib/longhorn
+      defaultDataPath: /var/mnt/longhorn
       defaultReplicaCount: 1
       offlineReplicaRebuilding: true
       replicaAutoBalance: disabled

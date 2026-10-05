@@ -194,58 +194,8 @@ resource "talos_machine_configuration_apply" "node" {
   config_patches = [
     yamlencode({
       machine = {
-        install = {
-          image = data.talos_image_factory_urls.this.urls.installer
-          disk  = "/dev/sda"
-        }
         kernel = {
           modules = each.value.gpu ? [{ name = "i915" }] : []
-        }
-        kubelet = {
-          extraArgs = {
-            rotate-server-certificates = "true"
-          }
-          extraConfig = merge(
-            {
-              shutdownGracePeriod             = "0s"
-              shutdownGracePeriodCriticalPods = "0s"
-              shutdownGracePeriodByPodPriority = [
-                { priority = 0, shutdownGracePeriodSeconds = 120 },
-                { priority = 1000000000, shutdownGracePeriodSeconds = 30 },
-                { priority = 2000000000, shutdownGracePeriodSeconds = 20 },
-                { priority = 2000001000, shutdownGracePeriodSeconds = 20 },
-              ]
-            },
-            each.value.role == "controlplane" ? {
-              evictionHard = {
-                "imagefs.available"  = "15%"
-                "imagefs.inodesFree" = "5%"
-                "memory.available"   = "1Gi"
-                "nodefs.available"   = "10%"
-                "nodefs.inodesFree"  = "5%"
-              }
-              kubeReserved = {
-                memory = "512Mi"
-              }
-              systemReserved = {
-                cpu                 = "50m"
-                "ephemeral-storage" = "256Mi"
-                memory              = "1Gi"
-                pid                 = "100"
-              }
-            } : {},
-          )
-          nodeIP = {
-            validSubnets = [local.management_subnet]
-          }
-          extraMounts = [
-            {
-              destination = "/var/lib/longhorn"
-              type        = "bind"
-              source      = "/var/lib/longhorn"
-              options     = ["bind", "rshared", "rw"]
-            },
-          ]
         }
         network = {
           interfaces = [
@@ -260,34 +210,91 @@ resource "talos_machine_configuration_apply" "node" {
             },
           ]
         }
-        nodeLabels = each.value.gpu ? {
-          "intel.feature.node.kubernetes.io/gpu" = "true"
-        } : {}
         time = {
           servers = ["time.cloudflare.com"]
         }
       }
-      cluster = merge(
-        {
-          network = {
-            podSubnets     = var.kubernetes_pod_subnets
-            serviceSubnets = var.kubernetes_service_subnets
-          }
-          apiServer = {
-            extraArgs = {
-              oidc-client-id       = "kubernetes"
-              oidc-groups-claim    = "groups"
-              oidc-groups-prefix   = "authentik:"
-              oidc-issuer-url      = "https://auth.kakatkarakshay.dev/application/o/kubernetes/"
-              oidc-username-claim  = "preferred_username"
-              oidc-username-prefix = "authentik:"
-            }
-          }
-        },
-        each.value.role == "controlplane" ? {
-          allowSchedulingOnControlPlanes = true
-        } : {},
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeletConfig"
+      extraArgs  = { rotate-server-certificates = "true" }
+      config = merge({
+        shutdownGracePeriod             = "0s"
+        shutdownGracePeriodCriticalPods = "0s"
+        shutdownGracePeriodByPodPriority = [
+          { priority = 0, shutdownGracePeriodSeconds = 120 },
+          { priority = 1000000000, shutdownGracePeriodSeconds = 30 },
+          { priority = 2000000000, shutdownGracePeriodSeconds = 20 },
+          { priority = 2000001000, shutdownGracePeriodSeconds = 20 },
+        ]
+        }, each.value.role == "controlplane" ? {
+        evictionHard = {
+          "imagefs.available"  = "15%"
+          "imagefs.inodesFree" = "5%"
+          "memory.available"   = "1Gi"
+          "nodefs.available"   = "10%"
+          "nodefs.inodesFree"  = "5%"
+        }
+        kubeReserved = { memory = "512Mi" }
+        systemReserved = {
+          cpu                 = "50m"
+          "ephemeral-storage" = "256Mi"
+          memory              = "1Gi"
+          pid                 = "100"
+        }
+      } : {})
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "UserVolumeConfig"
+      name       = "longhorn"
+      volumeType = "directory"
+      mount      = { secure = false }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "UnattendedInstallConfig"
+      installer  = { image = data.talos_image_factory_urls.this.urls.installer }
+      provisioning = {
+        diskSelector = { match = "disk.dev_path == '/dev/sda'" }
+      }
+    }),
+    yamlencode(merge({
+      apiVersion = "v1alpha1"
+      kind       = "KubeNodeConfig"
+      nodeIP     = { validSubnets = [local.management_subnet] }
+      labels = merge(
+        each.value.gpu ? { "intel.feature.node.kubernetes.io/gpu" = "true" } : {},
+        each.value.role == "controlplane" ? { "node.kubernetes.io/exclude-from-external-load-balancers" = { "$patch" = "delete" } } : {},
       )
+    }, each.value.role == "controlplane" ? { taints = { "$patch" = "replace" } } : {})),
+    yamlencode({
+      apiVersion     = "v1alpha1"
+      kind           = "KubeNetworkConfig"
+      podSubnets     = var.kubernetes_pod_subnets
+      serviceSubnets = var.kubernetes_service_subnets
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeAuthenticationConfig"
+      configuration = {
+        anonymous = {
+          enabled    = true
+          conditions = [{ path = "/livez" }, { path = "/readyz" }, { path = "/healthz" }]
+        }
+        jwt = [{
+          issuer = {
+            url                 = "https://auth.kakatkarakshay.dev/application/o/kubernetes/"
+            audiences           = ["kubernetes"]
+            audienceMatchPolicy = "MatchAny"
+          }
+          claimMappings = {
+            username = { claim = "preferred_username", prefix = "authentik:" }
+            groups   = { claim = "groups", prefix = "authentik:" }
+          }
+        }]
+      }
     }),
     yamlencode({
       apiVersion = "v1alpha1"

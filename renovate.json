@@ -5,6 +5,7 @@
     ":maintainLockFilesWeekly"
   ],
   "automerge": true,
+  "rebaseWhen": "behind-base-branch",
   "prHourlyLimit": 5,
   "flux": {
     "managerFilePatterns": ["kubernetes/**/*.yaml", "kubernetes/**/*.yml"]

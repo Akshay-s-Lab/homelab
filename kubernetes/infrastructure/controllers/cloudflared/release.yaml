@@ -1,0 +1,36 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflared
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: cloudflared
+  targetNamespace: cloudflared
+  dependsOn:
+    - name: traefik
+  chart:
+    spec:
+      chart: cloudflare-tunnel-remote
+      version: 0.1.2
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: cloudflare
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  valuesFrom:
+    - kind: Secret
+      name: cloudflared-helm-token
+      valuesKey: token
+      targetPath: cloudflare.tunnel_token
+  values:
+    fullnameOverride: cloudflared
+    replicaCount: 2
+    image:
+      repository: cloudflare/cloudflared
+      tag: 2026.10.0

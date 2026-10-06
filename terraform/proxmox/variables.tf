@@ -142,7 +142,14 @@ variable "cloudflare_zone_id" {
   type        = string
 }
 
-variable "homelab_public_ip" {
-  description = "Static public IPv4 of the home connection, forwarded to the Traefik load balancer."
+variable "cloudflare_account_id" {
+  description = "Cloudflare account ID that owns the homelab tunnel."
   type        = string
+  default     = "d78cbbb8fe6088741d7e81a3df977f80"
+}
+
+variable "cloudflare_tunnel_api_token" {
+  description = "Cloudflare API token with Account API Tokens Write permission to manage the dedicated tunnel token."
+  type        = string
+  sensitive   = true
 }

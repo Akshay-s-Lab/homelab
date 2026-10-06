@@ -6,6 +6,7 @@ resources:
   - cloudnative-pg
   - dragonfly-operator
   - traefik
+  - cloudflared
   - external-dns
   - intel-device-plugins
   - authentik-outpost

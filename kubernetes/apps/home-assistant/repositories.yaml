@@ -4,7 +4,7 @@ metadata:
   name: home-assistant
   namespace: flux-system
 spec:
-  interval: 24h
+  interval: 30m
   url: https://pajikos.github.io/home-assistant-helm-chart/
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
@@ -13,5 +13,5 @@ metadata:
   name: node-red
   namespace: flux-system
 spec:
-  interval: 24h
+  interval: 30m
   url: https://schwarzit.github.io/node-red-chart/

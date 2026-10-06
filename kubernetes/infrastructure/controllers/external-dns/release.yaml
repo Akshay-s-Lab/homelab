@@ -41,7 +41,7 @@ spec:
     registry: txt
     txtOwnerId: homelab
     extraArgs:
-      # Unproxied keeps the CNAME visible for local overrides.
+      - --cloudflare-proxied
       - --zone-id-filter=2d354db476e1178a0ec11d9293fbdc5d
       - --exclude-target-net=10.0.0.0/8
       - --exclude-target-net=172.16.0.0/12

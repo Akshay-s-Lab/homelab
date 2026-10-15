@@ -99,7 +99,7 @@ cluster-upgrade:
 renovate:
   stage: dependencies
   image:
-    name: renovate/renovate:44.163.0
+    name: renovate/renovate:44.164.0
     entrypoint: [""]
   resource_group: renovate
   variables:

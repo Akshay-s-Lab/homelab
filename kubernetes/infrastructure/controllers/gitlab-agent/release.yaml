@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: gitlab-agent
-      version: 2.32.0
+      version: 2.33.0
       interval: 24h
       sourceRef:
         kind: HelmRepository

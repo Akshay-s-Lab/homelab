@@ -42,7 +42,7 @@ spec:
       enableServiceLinks: false
       initContainers:
         - name: remove-stale-lock
-          image: ghcr.io/matter-js/matterjs-server:1.5.1@sha256:9a1019f3abd32e30d96446ee84c44c3c949250b53de54f027160b9a9b2656749
+          image: ghcr.io/matter-js/matterjs-server:1.5.2@sha256:47bc4d8354baf4775c1daf87b02b61123b1b61feeb3b2eadb17c610dbbda9a1c
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -62,7 +62,7 @@ spec:
               mountPath: /data
       containers:
         - name: matter-server
-          image: ghcr.io/matter-js/matterjs-server:1.5.1@sha256:9a1019f3abd32e30d96446ee84c44c3c949250b53de54f027160b9a9b2656749
+          image: ghcr.io/matter-js/matterjs-server:1.5.2@sha256:47bc4d8354baf4775c1daf87b02b61123b1b61feeb3b2eadb17c610dbbda9a1c
           imagePullPolicy: IfNotPresent
           env:
             - name: STORAGE_PATH

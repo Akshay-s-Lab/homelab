@@ -26,7 +26,7 @@ variables:
 
 .terraform:
   image:
-    name: hashicorp/terraform:1.16.6
+    name: hashicorp/terraform:1.17.0
     entrypoint: [""]
   id_tokens:
     INFISICAL_AUTH_JWT:

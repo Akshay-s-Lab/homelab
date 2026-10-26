@@ -90,6 +90,9 @@ data:
       http: 4000
       dohPath: /dns-query
 
+    statistics:
+      enable: true
+
     prometheus:
       enable: true
 

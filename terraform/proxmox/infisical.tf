@@ -84,14 +84,6 @@ resource "infisical_secret" "idrive_aws_region" {
   value        = data.terraform_remote_state.cloudlab.outputs.idrive_aws_region
 }
 
-resource "infisical_secret" "volsync_restic_password" {
-  workspace_id = infisical_project.homelab.id
-  env_slug     = var.infisical_environment_slug
-  folder_path  = "/platform/volsync"
-  name         = "RESTIC_PASSWORD"
-  value        = data.terraform_remote_state.cloudlab.outputs.volsync_restic_password
-}
-
 resource "infisical_secret_folder" "dns_credential_gateway" {
   project_id       = infisical_project.homelab.id
   environment_slug = var.infisical_environment_slug

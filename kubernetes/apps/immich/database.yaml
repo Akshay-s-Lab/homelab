@@ -95,7 +95,7 @@ spec:
     size: 10Gi
     storageClass: longhorn
   walStorage:
-    size: 2Gi
+    size: 10Gi
     storageClass: longhorn
   resources:
     requests:

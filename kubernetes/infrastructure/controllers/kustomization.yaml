@@ -12,7 +12,6 @@ resources:
   - authentik-outpost
   - metrics-server
   - reloader
-  - volsync
   - metallb
   - longhorn
   - gitlab-agent

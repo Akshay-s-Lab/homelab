@@ -6,7 +6,6 @@ resources:
   - accelerator-gateway.yaml
   - accelerator-route.yaml
   - storage.yaml
-  - volsync.yaml
   - repository.yaml
   - configuration.yaml
   - database.yaml

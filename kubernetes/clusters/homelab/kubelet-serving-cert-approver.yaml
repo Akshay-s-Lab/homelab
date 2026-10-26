@@ -25,3 +25,23 @@ spec:
   sourceRef:
     kind: GitRepository
     name: kubelet-serving-cert-approver
+  patches:
+    - target:
+        kind: Deployment
+        name: kubelet-serving-cert-approver
+      patch: |
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: kubelet-serving-cert-approver
+          namespace: kubelet-serving-cert-approver
+        spec:
+          template:
+            spec:
+              containers:
+                - name: cert-approver
+                  resources:
+                    requests:
+                      memory: "64Mi"
+                    limits:
+                      memory: "128Mi"

@@ -191,7 +191,7 @@ resource "talos_machine_configuration_apply" "node" {
   client_configuration        = talos_machine_secrets.this.client_configuration
   machine_configuration_input = data.talos_machine_configuration.this[each.key].machine_configuration
 
-  config_patches = [
+  config_patches = concat([
     yamlencode({
       machine = {
         kernel = {
@@ -246,6 +246,11 @@ resource "talos_machine_configuration_apply" "node" {
       } : {})
     }),
     yamlencode({
+      apiVersion  = "v1alpha1"
+      kind        = "ResolverConfig"
+      nameservers = [{ address = var.proxmox_bridge_gateway }]
+    }),
+    yamlencode({
       apiVersion = "v1alpha1"
       kind       = "UserVolumeConfig"
       name       = "longhorn"
@@ -268,13 +273,24 @@ resource "talos_machine_configuration_apply" "node" {
         each.value.gpu ? { "intel.feature.node.kubernetes.io/gpu" = "true" } : {},
         each.value.role == "controlplane" ? { "node.kubernetes.io/exclude-from-external-load-balancers" = { "$patch" = "delete" } } : {},
       )
-    }, each.value.role == "controlplane" ? { taints = { "$patch" = "replace" } } : {})),
+    }, each.value.role == "controlplane" ? { taints = { "node-role.kubernetes.io/control-plane" = { "$patch" = "delete" } } } : {})),
     yamlencode({
       apiVersion     = "v1alpha1"
       kind           = "KubeNetworkConfig"
       podSubnets     = var.kubernetes_pod_subnets
       serviceSubnets = var.kubernetes_service_subnets
     }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "ExtensionServiceConfig"
+      name       = "tailscale"
+      environment = [
+        "TS_AUTHKEY=${var.tailscale_client_secret}?preauthorized=true&ephemeral=false",
+        "TS_EXTRA_ARGS=--advertise-tags=tag:k8s-homelab",
+        "TS_ACCEPT_DNS=false",
+      ]
+    }),
+    ], each.value.role == "controlplane" ? [
     yamlencode({
       apiVersion = "v1alpha1"
       kind       = "KubeAuthenticationConfig"
@@ -295,18 +311,8 @@ resource "talos_machine_configuration_apply" "node" {
           }
         }]
       }
-    }),
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "ExtensionServiceConfig"
-      name       = "tailscale"
-      environment = [
-        "TS_AUTHKEY=${var.tailscale_client_secret}?preauthorized=true&ephemeral=false",
-        "TS_EXTRA_ARGS=--advertise-tags=tag:k8s-homelab",
-        "TS_ACCEPT_DNS=false",
-      ]
-    }),
-  ]
+    })
+  ] : [])
 
   timeouts = {
     create = "25m"

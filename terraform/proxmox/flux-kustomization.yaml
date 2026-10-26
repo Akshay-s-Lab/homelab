@@ -6,29 +6,7 @@ resources:
 patches:
   - target:
       kind: Deployment
-      name: kustomize-controller
+      name: (helm-controller|kustomize-controller|notification-controller|source-controller)
     patch: |
-      - op: replace
+      - op: remove
         path: /spec/template/spec/containers/0/resources/limits/cpu
-        value: 250m
-  - target:
-      kind: Deployment
-      name: helm-controller
-    patch: |
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/limits/cpu
-        value: 150m
-  - target:
-      kind: Deployment
-      name: source-controller
-    patch: |
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/limits/cpu
-        value: 150m
-  - target:
-      kind: Deployment
-      name: notification-controller
-    patch: |
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/limits/cpu
-        value: 100m

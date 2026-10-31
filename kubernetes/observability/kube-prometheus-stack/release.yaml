@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: 92.16.1
+      version: 92.16.2
       interval: 24h
       sourceRef:
         kind: HelmRepository

@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: home-assistant
-      version: 0.3.89
+      version: 0.3.90
       interval: 24h
       sourceRef:
         kind: HelmRepository

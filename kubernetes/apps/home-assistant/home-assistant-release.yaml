@@ -88,23 +88,6 @@ spec:
             touch "/config/$include_file"
           fi
         done
-
-        python3 - <<'PY'
-        import io
-        import shutil
-        import urllib.request
-        import zipfile
-        from pathlib import Path
-
-        with urllib.request.urlopen("https://github.com/hacs/integration/releases/latest/download/hacs.zip") as response:
-            content = response.read()
-
-        target = Path("/config/custom_components/hacs")
-        with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            shutil.rmtree(target, ignore_errors=True)
-            target.mkdir(parents=True)
-            archive.extractall(target)
-        PY
     resources:
       requests:
         cpu: 75m

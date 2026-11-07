@@ -23,7 +23,7 @@ concurrency:
 jobs:
   proxmox:
     name: ${{ github.event_name == 'pull_request' && 'Proxmox Plan' || 'Proxmox Plan and Apply' }}
-    runs-on: [self-hosted, homelab-infra]
+    runs-on: homelab-infra
     defaults:
       run:
         working-directory: terraform/proxmox

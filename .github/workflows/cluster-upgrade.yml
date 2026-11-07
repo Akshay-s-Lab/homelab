@@ -19,7 +19,7 @@ concurrency:
 jobs:
   upgrade:
     name: Upgrade Cluster
-    runs-on: [self-hosted, homelab-infra]
+    runs-on: homelab-infra
     timeout-minutes: 90
     defaults:
       run:
@@ -77,22 +77,27 @@ jobs:
           TALOS_VERSION: ${{ steps.versions.outputs.talos }}
           KUBERNETES_VERSION: ${{ steps.versions.outputs.kubernetes }}
         run: |
+          case "$RUNNER_ARCH" in
+            X64) arch=amd64 ;;
+            ARM64) arch=arm64 ;;
+            *) echo "Unsupported runner architecture: $RUNNER_ARCH" >&2; exit 1 ;;
+          esac
           curl --fail --location --silent --show-error \
-            "https://github.com/siderolabs/talos/releases/download/$TALOS_VERSION/talosctl-linux-amd64" \
-            --output "$RUNNER_TEMP/talosctl-linux-amd64"
+            "https://github.com/siderolabs/talos/releases/download/$TALOS_VERSION/talosctl-linux-$arch" \
+            --output "$RUNNER_TEMP/talosctl-linux-$arch"
           curl --fail --location --silent --show-error \
             "https://github.com/siderolabs/talos/releases/download/$TALOS_VERSION/sha256sum.txt" \
             --output "$RUNNER_TEMP/sha256sum.txt"
-          grep ' talosctl-linux-amd64$' "$RUNNER_TEMP/sha256sum.txt" > "$RUNNER_TEMP/talosctl.sha256"
+          grep " talosctl-linux-${arch}\$" "$RUNNER_TEMP/sha256sum.txt" > "$RUNNER_TEMP/talosctl.sha256"
           (cd "$RUNNER_TEMP" && sha256sum --check talosctl.sha256)
           mkdir -p "$RUNNER_TEMP/bin"
-          install -m 755 "$RUNNER_TEMP/talosctl-linux-amd64" "$RUNNER_TEMP/bin/talosctl"
+          install -m 755 "$RUNNER_TEMP/talosctl-linux-$arch" "$RUNNER_TEMP/bin/talosctl"
 
           curl --fail --location --silent --show-error \
-            "https://dl.k8s.io/release/$KUBERNETES_VERSION/bin/linux/amd64/kubectl" \
+            "https://dl.k8s.io/release/$KUBERNETES_VERSION/bin/linux/$arch/kubectl" \
             --output "$RUNNER_TEMP/kubectl"
           curl --fail --location --silent --show-error \
-            "https://dl.k8s.io/release/$KUBERNETES_VERSION/bin/linux/amd64/kubectl.sha256" \
+            "https://dl.k8s.io/release/$KUBERNETES_VERSION/bin/linux/$arch/kubectl.sha256" \
             --output "$RUNNER_TEMP/kubectl.sha256"
           printf '%s  %s\n' "$(< "$RUNNER_TEMP/kubectl.sha256")" "$RUNNER_TEMP/kubectl" | sha256sum --check
           install -m 755 "$RUNNER_TEMP/kubectl" "$RUNNER_TEMP/bin/kubectl"

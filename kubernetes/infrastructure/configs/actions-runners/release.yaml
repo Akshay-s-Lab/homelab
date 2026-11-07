@@ -27,6 +27,9 @@ spec:
     githubConfigUrl: https://github.com/Akshay-s-Lab
     githubConfigSecret: github-app
     runnerScaleSetName: homelab
+    scaleSetLabels:
+      - self-hosted
+      - cloudlab-infra
     minRunners: 0
     maxRunners: 3
     containerMode:

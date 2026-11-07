@@ -11,7 +11,7 @@ permissions:
 jobs:
   gitleaks:
     name: gitleaks
-    runs-on: homelab
+    runs-on: self-hosted
     timeout-minutes: 10
 
     steps:

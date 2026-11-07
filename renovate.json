@@ -30,11 +30,6 @@
       "pinDigests": true
     },
     {
-      "matchDatasources": ["helm"],
-      "matchPackageNames": ["intel-device-plugins-operator", "intel-device-plugins-gpu"],
-      "allowedVersions": "<0.37.0"
-    },
-    {
       "matchManagers": ["flux"],
       "matchDatasources": ["git-refs"],
       "matchFileNames": ["kubernetes/clusters/*/*.yaml"],

@@ -8,7 +8,6 @@ resources:
   - traefik
   - cloudflared
   - external-dns
-  - intel-device-plugins
   - authentik-outpost
   - metrics-server
   - reloader

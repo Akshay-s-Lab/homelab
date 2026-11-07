@@ -28,7 +28,7 @@ spec:
     githubConfigSecret: github-app
     runnerScaleSetName: homelab
     scaleSetLabels:
-      - self-hosted
+      - lab
       - cloudlab-infra
     minRunners: 0
     maxRunners: 3

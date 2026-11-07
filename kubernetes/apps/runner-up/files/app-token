@@ -1,0 +1,31 @@
+#!/bin/sh
+# runner-up signs in through `gh auth token`; this answers it with a GitHub App installation token.
+set -eu
+
+if [ "${1:-}" != auth ] || [ "${2:-}" != token ]; then
+  echo "app-token only answers 'auth token'" >&2
+  exit 2
+fi
+
+secrets=/run/secrets/runner-up
+cache=/state/app-token
+if [ -s "$cache" ] && [ $(($(date +%s) - $(stat -c %Y "$cache"))) -lt 3000 ]; then
+  cat "$cache"
+  exit 0
+fi
+
+b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+now=$(date +%s)
+header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
+payload=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$(cat "$secrets/app_id")" | b64)
+signature=$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$secrets/app_private_key" -binary | b64)
+
+token=$(curl -fsS -X POST \
+  -H "Authorization: Bearer $header.$payload.$signature" \
+  -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/app/installations/$(cat "$secrets/installation_id")/access_tokens" | jq -er .token)
+
+umask 077
+printf '%s' "$token" >"$cache.tmp"
+mv -f "$cache.tmp" "$cache"
+printf '%s\n' "$token"

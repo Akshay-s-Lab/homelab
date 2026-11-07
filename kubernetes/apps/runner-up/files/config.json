@@ -1,0 +1,37 @@
+{
+  "stateDir": "/state",
+  "github": {
+    "orgs": ["Akshay-s-Lab"],
+    "gh": "/etc/runner-up/app-token"
+  },
+  "pools": [{ "label": "self-hosted-mac" }],
+  "release": {
+    "version": "v0.1.12",
+    "sha256": {
+      "darwin-arm64": "6b24ec7d2fd65560f1ac9e8ffd47af3530c03d26e091c47978a45ec61b6f3f0f",
+      "linux-amd64": "d2f1baf41eda70827178e3117ea109aa39623c5fcd588734db72b5fff0c35c31"
+    }
+  },
+  "machines": [
+    {
+      "name": "Mini",
+      "ssh": ["-F", "/etc/runner-up/ssh_config", "mini"],
+      "agent": "/run/current-system/sw/bin/runner-up",
+      "cores": 8,
+      "memoryMB": 8192,
+      "places": [
+        { "id": "mini", "provider": "host", "pools": ["self-hosted-mac"], "cores": 6, "memoryMB": 6144 }
+      ]
+    },
+    {
+      "name": "Air",
+      "ssh": ["-F", "/etc/runner-up/ssh_config", "air"],
+      "agent": "/run/current-system/sw/bin/runner-up",
+      "cores": 10,
+      "memoryMB": 16384,
+      "places": [
+        { "id": "air", "provider": "host", "pools": ["self-hosted-mac"], "cores": 8, "memoryMB": 12288 }
+      ]
+    }
+  ]
+}

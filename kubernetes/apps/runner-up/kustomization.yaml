@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - external-secret.yaml
+  - deployment.yaml
+configMapGenerator:
+  - name: runner-up
+    namespace: runner-up
+    files:
+      - files/config.json
+      - files/ssh_config
+      - files/known_hosts
+      - files/app-token
+      - files/start.sh

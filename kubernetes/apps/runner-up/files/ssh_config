@@ -1,0 +1,13 @@
+Host mini
+  HostName 192.168.20.4
+
+Host air
+  HostName 192.168.1.11
+
+Host *
+  User akshay
+  IdentityFile /run/secrets/runner-up/ssh_private_key
+  IdentitiesOnly yes
+  UserKnownHostsFile /etc/runner-up/known_hosts
+  StrictHostKeyChecking yes
+  ServerAliveInterval 30

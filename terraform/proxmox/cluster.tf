@@ -125,16 +125,6 @@ resource "proxmox_virtual_environment_vm" "node" {
     mac_address = each.value.iot_mac
   }
 
-  dynamic "hostpci" {
-    for_each = each.value.gpu && !each.value.legacy_igd ? [1] : []
-    content {
-      device  = "hostpci0"
-      mapping = proxmox_hardware_mapping_pci.intel_igpu.name
-      pcie    = true
-      rombar  = true
-    }
-  }
-
   operating_system {
     type = "l26"
   }
@@ -142,7 +132,7 @@ resource "proxmox_virtual_environment_vm" "node" {
   serial_device {}
 
   vga {
-    type = each.value.legacy_igd ? "none" : "serial0"
+    type = "serial0"
   }
 
   boot_order      = ["scsi0", "ide0"]
@@ -150,23 +140,7 @@ resource "proxmox_virtual_environment_vm" "node" {
   stop_on_destroy = true
 
   lifecycle {
-    ignore_changes = [initialization[0].user_account, vga, hostpci]
-  }
-}
-
-# legacy-igd (Gen7 HD 4000 must appear at guest 00:02.0) is not expressible in bpg hostpci; set via qm.
-resource "terraform_data" "legacy_igd" {
-  for_each = { for k, n in var.cluster_nodes : k => n if n.gpu && n.legacy_igd }
-
-  triggers_replace = [proxmox_virtual_environment_vm.node[each.key].vm_id]
-
-  provisioner "local-exec" {
-    command = join(" ", [
-      "ssh -o StrictHostKeyChecking=accept-new ${var.proxmox_ssh_user}@${split("/", var.proxmox_nodes[each.value.host].bridge_address)[0]}",
-      "'qm set ${proxmox_virtual_environment_vm.node[each.key].vm_id} --vga none",
-      "--hostpci0 ${var.proxmox_igpus[each.value.host].pci_path},legacy-igd=1 &&",
-      "qm reboot ${proxmox_virtual_environment_vm.node[each.key].vm_id}'",
-    ])
+    ignore_changes = [initialization[0].user_account, vga]
   }
 }
 
@@ -184,7 +158,7 @@ data "talos_machine_configuration" "this" {
 resource "talos_machine_configuration_apply" "node" {
   for_each = var.cluster_nodes
 
-  depends_on = [proxmox_virtual_environment_vm.node, terraform_data.legacy_igd]
+  depends_on = [proxmox_virtual_environment_vm.node]
 
   node                        = split("/", each.value.address)[0]
   endpoint                    = split("/", each.value.address)[0]
@@ -194,9 +168,6 @@ resource "talos_machine_configuration_apply" "node" {
   config_patches = concat([
     yamlencode({
       machine = {
-        kernel = {
-          modules = each.value.gpu ? [{ name = "i915" }] : []
-        }
         network = {
           interfaces = [
             {
@@ -270,7 +241,6 @@ resource "talos_machine_configuration_apply" "node" {
       kind       = "KubeNodeConfig"
       nodeIP     = { validSubnets = [local.management_subnet] }
       labels = merge(
-        each.value.gpu ? { "intel.feature.node.kubernetes.io/gpu" = "true" } : {},
         each.value.role == "controlplane" ? { "node.kubernetes.io/exclude-from-external-load-balancers" = { "$patch" = "delete" } } : {},
       )
     }, each.value.role == "controlplane" ? { taints = { "node-role.kubernetes.io/control-plane" = { "$patch" = "delete" } } } : {})),

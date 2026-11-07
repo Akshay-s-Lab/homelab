@@ -17,7 +17,7 @@ variable "kubernetes_service_subnets" {
 }
 
 variable "cluster_nodes" {
-  description = "Talos VMs, keyed by logical id. host is the Proxmox node; gpu passes that host's Intel iGPU through. legacy_igd is required for the Gen7 HD 4000 (needs i440fx/SeaBIOS/vga none)."
+  description = "Talos VMs, keyed by logical id. host is the Proxmox node."
   type = map(object({
     host       = string
     role       = string
@@ -27,10 +27,8 @@ variable "cluster_nodes" {
     iot_mac    = string
     memory     = number
     disk       = number
-    gpu        = bool
     machine    = string
     bios       = string
-    legacy_igd = bool
   }))
 
   default = {
@@ -43,10 +41,8 @@ variable "cluster_nodes" {
       iot_mac    = "bc:24:11:10:00:10"
       memory     = 12288
       disk       = 1700
-      gpu        = true
       machine    = "q35"
       bios       = "ovmf"
-      legacy_igd = false
     }
     worker = {
       host       = "pve-mac"
@@ -57,10 +53,8 @@ variable "cluster_nodes" {
       iot_mac    = "bc:24:11:10:00:11"
       memory     = 12288
       disk       = 320
-      gpu        = false
       machine    = "pc"
       bios       = "seabios"
-      legacy_igd = false
     }
   }
 
@@ -89,12 +83,6 @@ variable "management_subnet" {
     condition     = can(cidrnetmask(var.management_subnet))
     error_message = "management_subnet must be an IPv4 CIDR."
   }
-}
-
-variable "proxmox_ssh_user" {
-  description = "SSH user on the Proxmox hosts, used to apply legacy-igd via qm set."
-  type        = string
-  default     = "root"
 }
 
 variable "proxmox_lb_vlan" {

@@ -91,41 +91,6 @@ variable "proxmox_iot_vlan" {
   }
 }
 
-variable "proxmox_igpus" {
-  description = "Intel iGPU on each node, published as a single cluster-wide hardware mapping."
-  type = map(object({
-    pci_id       = string
-    pci_path     = string
-    iommu_group  = number
-    subsystem_id = string
-  }))
-
-  default = {
-    pve = {
-      pci_id       = "8086:46d4" # Alder Lake-N
-      pci_path     = "0000:00:02.0"
-      iommu_group  = 0
-      subsystem_id = "1043:88e8"
-    }
-    pve-mac = {
-      pci_id       = "8086:0166" # 3rd Gen Core, HD 4000
-      pci_path     = "0000:00:02.0"
-      iommu_group  = 0
-      subsystem_id = "106b:00ff"
-    }
-  }
-
-  validation {
-    condition     = alltrue([for gpu in var.proxmox_igpus : can(regex("^[0-9a-f]{4}:[0-9a-f]{4}$", gpu.pci_id))])
-    error_message = "Every pci_id must be lowercase vendor:device hex, e.g. 8086:46d4."
-  }
-
-  validation {
-    condition     = alltrue([for gpu in var.proxmox_igpus : can(regex("^[0-9a-f]{4}:[0-9a-f]{4}$", gpu.subsystem_id))])
-    error_message = "Every subsystem_id must be lowercase vendor:device hex, e.g. 1043:88e8."
-  }
-}
-
 variable "tailscale_client_secret" {
   description = "Tailscale OAuth client secret used as the node auth key; tags come from --advertise-tags."
   type        = string

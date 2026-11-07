@@ -31,24 +31,3 @@ resource "proxmox_storage_lvmthin" "local_lvm" {
   thin_pool    = "data"
   content      = ["images", "rootdir"]
 }
-
-resource "proxmox_hardware_mapping_pci" "intel_igpu" {
-  name             = "intel-igpu"
-  comment          = "Intel integrated GPU"
-  mediated_devices = false
-
-  map = [for node, gpu in var.proxmox_igpus : {
-    id           = gpu.pci_id
-    iommu_group  = gpu.iommu_group
-    node         = node
-    path         = gpu.pci_path
-    subsystem_id = gpu.subsystem_id
-  }]
-
-  lifecycle {
-    precondition {
-      condition     = alltrue([for node in keys(var.proxmox_igpus) : contains(keys(var.proxmox_nodes), node)])
-      error_message = "Every key in proxmox_igpus must also be a key in proxmox_nodes."
-    }
-  }
-}

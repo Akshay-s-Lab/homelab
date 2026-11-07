@@ -1,0 +1,36 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: actions-runners
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: homelab
+  targetNamespace: arc-runners
+  dependsOn:
+    - name: actions-runner-controller
+  chart:
+    spec:
+      chart: gha-runner-scale-set
+      version: 0.15.1
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: actions-runner-controller
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    githubConfigUrl: https://github.com/Akshay-s-Lab
+    githubConfigSecret: github-app
+    runnerScaleSetName: homelab
+    minRunners: 0
+    maxRunners: 3
+    containerMode:
+      type: dind
+    controllerServiceAccount:
+      namespace: arc-systems
+      name: arc-gha-rs-controller

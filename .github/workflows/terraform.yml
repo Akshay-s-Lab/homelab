@@ -1,0 +1,94 @@
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - "terraform/proxmox/**"
+      - "cluster-versions.json"
+  push:
+    branches: [main]
+    paths:
+      - "terraform/proxmox/**"
+      - "cluster-versions.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infrastructure
+  queue: max
+
+jobs:
+  proxmox:
+    name: ${{ github.event_name == 'pull_request' && 'Proxmox Plan' || 'Proxmox Plan and Apply' }}
+    runs-on: [self-hosted, homelab-infra]
+    defaults:
+      run:
+        working-directory: terraform/proxmox
+
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_VAR_oci_fingerprint: ${{ vars.TF_VAR_OCI_FINGERPRINT }}
+      TF_VAR_oci_private_key: ${{ secrets.TF_VAR_OCI_PRIVATE_KEY }}
+      TF_VAR_tenancy_1_ocid: ${{ secrets.TF_VAR_TENANCY_1_OCID }}
+      TF_VAR_tenancy_1_user_ocid: ${{ secrets.TF_VAR_TENANCY_1_USER_OCID }}
+      TF_VAR_proxmox_api_token: ${{ secrets.TF_VAR_PROXMOX_API_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.TF_GITHUB_TOKEN }}
+      TF_VAR_github_owner: ${{ github.repository_owner }}
+      TF_VAR_github_repository: ${{ github.event.repository.name }}
+      TF_VAR_infisical_auth_method: oidc
+      TF_VAR_infisical_host: ${{ vars.TF_VAR_INFISICAL_HOST }}
+      TF_VAR_infisical_org_id: ${{ vars.TF_VAR_INFISICAL_ORG_ID }}
+      TF_VAR_authentik_outpost_token: ${{ secrets.TF_VAR_AUTHENTIK_OUTPOST_TOKEN }}
+      TF_VAR_cloudflare_zone: ${{ vars.TF_VAR_CLOUDFLARE_ZONE }}
+      TF_VAR_cloudflare_zone_id: ${{ vars.TF_VAR_CLOUDFLARE_ZONE_ID }}
+      TF_VAR_cloudflare_tunnel_api_token: ${{ secrets.TF_VAR_CLOUDFLARE_TUNNEL_API_TOKEN }}
+      TF_VAR_tailscale_client_secret: ${{ secrets.TF_VAR_TAILSCALE_CLIENT_SECRET }}
+      INFISICAL_MACHINE_IDENTITY_ID: ${{ vars.INFISICAL_MACHINE_IDENTITY_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+
+      - name: Fetch OIDC token for Infisical
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const jwt = await core.getIDToken("homelab-terraform")
+            core.setSecret(jwt)
+            core.exportVariable("INFISICAL_AUTH_JWT", jwt)
+
+      - name: Configure OCI API key
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/oci_api_key.pem"
+          printf '%s' "$TF_VAR_oci_private_key" > "$RUNNER_TEMP/oci_api_key.pem"
+
+      - name: Verify Proxmox network access
+        run: curl --insecure --silent --show-error --output /dev/null --connect-timeout 10 https://192.168.20.2:8006/api2/json/version
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize
+        run: >-
+          terraform init -input=false
+          -backend-config="tenancy_ocid=$TF_VAR_tenancy_1_ocid"
+          -backend-config="user_ocid=$TF_VAR_tenancy_1_user_ocid"
+          -backend-config="fingerprint=$TF_VAR_oci_fingerprint"
+          -backend-config="private_key_path=$RUNNER_TEMP/oci_api_key.pem"
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Apply
+        if: github.event_name == 'push'
+        run: terraform apply -input=false -no-color tfplan

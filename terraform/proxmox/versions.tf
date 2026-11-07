@@ -25,6 +25,10 @@ terraform {
       source  = "fluxcd/flux"
       version = "~> 1.9"
     }
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.13"
+    }
     tls = {
       source  = "hashicorp/tls"
       version = "~> 4.3"

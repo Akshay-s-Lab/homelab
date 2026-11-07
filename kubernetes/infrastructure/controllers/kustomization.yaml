@@ -14,4 +14,4 @@ resources:
   - reloader
   - metallb
   - longhorn
-  - gitlab-agent
+  - actions-runner-controller

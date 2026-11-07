@@ -8,3 +8,4 @@ resources:
   - traefik-certificates.yaml
   - longhorn
   - metallb
+  - actions-runners

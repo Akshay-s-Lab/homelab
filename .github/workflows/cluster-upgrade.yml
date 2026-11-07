@@ -1,0 +1,229 @@
+name: Cluster Upgrade
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cluster-versions.json"
+      - "terraform/proxmox/talos-schematic.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infrastructure
+  queue: max
+
+jobs:
+  upgrade:
+    name: Upgrade Cluster
+    runs-on: [self-hosted, homelab-infra]
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_VAR_oci_fingerprint: ${{ vars.TF_VAR_OCI_FINGERPRINT }}
+      TF_VAR_oci_private_key: ${{ secrets.TF_VAR_OCI_PRIVATE_KEY }}
+      TF_VAR_tenancy_1_ocid: ${{ secrets.TF_VAR_TENANCY_1_OCID }}
+      TF_VAR_tenancy_1_user_ocid: ${{ secrets.TF_VAR_TENANCY_1_USER_OCID }}
+      TF_VAR_proxmox_api_token: ${{ secrets.TF_VAR_PROXMOX_API_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Read target versions
+        id: versions
+        run: |
+          TALOS_VERSION="$(jq -er '.talos | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)?$"))' cluster-versions.json)"
+          KUBERNETES_VERSION="$(jq -er '.kubernetes | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' cluster-versions.json)"
+          echo "talos=$TALOS_VERSION" >> "$GITHUB_OUTPUT"
+          echo "kubernetes=$KUBERNETES_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+
+      - name: Configure OCI API key
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/oci_api_key.pem"
+          printf '%s' "$TF_VAR_oci_private_key" > "$RUNNER_TEMP/oci_api_key.pem"
+
+      - name: Initialize Terraform
+        run: >-
+          terraform -chdir=terraform/proxmox init -input=false
+          -backend-config="tenancy_ocid=$TF_VAR_tenancy_1_ocid"
+          -backend-config="user_ocid=$TF_VAR_tenancy_1_user_ocid"
+          -backend-config="fingerprint=$TF_VAR_oci_fingerprint"
+          -backend-config="private_key_path=$RUNNER_TEMP/oci_api_key.pem"
+
+      - name: Load cluster credentials and node addresses
+        id: cluster
+        run: |
+          set -euo pipefail
+          terraform -chdir=terraform/proxmox output -raw talosconfig > "$RUNNER_TEMP/talosconfig"
+          terraform -chdir=terraform/proxmox output -raw kubeconfig > "$RUNNER_TEMP/kubeconfig"
+          chmod 600 "$RUNNER_TEMP/talosconfig" "$RUNNER_TEMP/kubeconfig"
+          echo "nodes=$(terraform -chdir=terraform/proxmox output -json node_ips | jq -r 'join(" ")')" >> "$GITHUB_OUTPUT"
+          echo "control_plane=$(terraform -chdir=terraform/proxmox output -raw control_plane_ip)" >> "$GITHUB_OUTPUT"
+
+      - name: Install clients
+        env:
+          TALOS_VERSION: ${{ steps.versions.outputs.talos }}
+          KUBERNETES_VERSION: ${{ steps.versions.outputs.kubernetes }}
+        run: |
+          curl --fail --location --silent --show-error \
+            "https://github.com/siderolabs/talos/releases/download/$TALOS_VERSION/talosctl-linux-amd64" \
+            --output "$RUNNER_TEMP/talosctl-linux-amd64"
+          curl --fail --location --silent --show-error \
+            "https://github.com/siderolabs/talos/releases/download/$TALOS_VERSION/sha256sum.txt" \
+            --output "$RUNNER_TEMP/sha256sum.txt"
+          grep ' talosctl-linux-amd64$' "$RUNNER_TEMP/sha256sum.txt" > "$RUNNER_TEMP/talosctl.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum --check talosctl.sha256)
+          mkdir -p "$RUNNER_TEMP/bin"
+          install -m 755 "$RUNNER_TEMP/talosctl-linux-amd64" "$RUNNER_TEMP/bin/talosctl"
+
+          curl --fail --location --silent --show-error \
+            "https://dl.k8s.io/release/$KUBERNETES_VERSION/bin/linux/amd64/kubectl" \
+            --output "$RUNNER_TEMP/kubectl"
+          curl --fail --location --silent --show-error \
+            "https://dl.k8s.io/release/$KUBERNETES_VERSION/bin/linux/amd64/kubectl.sha256" \
+            --output "$RUNNER_TEMP/kubectl.sha256"
+          printf '%s  %s\n' "$(< "$RUNNER_TEMP/kubectl.sha256")" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          install -m 755 "$RUNNER_TEMP/kubectl" "$RUNNER_TEMP/bin/kubectl"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Upgrade cluster
+        env:
+          TALOSCONFIG: ${{ runner.temp }}/talosconfig
+          KUBECONFIG: ${{ runner.temp }}/kubeconfig
+          TARGET_TALOS: ${{ steps.versions.outputs.talos }}
+          TARGET_KUBERNETES: ${{ steps.versions.outputs.kubernetes }}
+          CONTROL_PLANE: ${{ steps.cluster.outputs.control_plane }}
+          NODES: ${{ steps.cluster.outputs.nodes }}
+          SCHEMATIC_FILE: terraform/proxmox/talos-schematic.yaml
+        run: |
+          set -euo pipefail
+
+          read -ra nodes <<< "$NODES"
+
+          node_schematic() {
+            talosctl get extensions --nodes "$1" --output json \
+              | jq -rs '[.[] | select(.spec.metadata.name == "schematic")][0].spec.metadata.version'
+          }
+
+          target_schematic="$(curl --fail --location --silent --show-error \
+            --request POST --data-binary @"$SCHEMATIC_FILE" \
+            https://factory.talos.dev/schematics | jq -r '.id')"
+          test -n "$target_schematic" && test "$target_schematic" != null
+
+          installer_image() {
+            local node="$1" platform
+            platform="$(talosctl get platformmetadata --nodes "$node" --output jsonpath='{.spec.platform}')"
+            test -n "$platform"
+            printf 'factory.talos.dev/%s-installer/%s:%s' "$platform" "$target_schematic" "$TARGET_TALOS"
+          }
+
+          current_talos_version() {
+            local output version
+            output="$(talosctl version --short --nodes "$1")"
+            version="$(grep -Eo 'v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?' <<< "$output" | tail -n 1)"
+            test -n "$version"
+            printf '%s' "$version"
+          }
+
+          check_upgrade_path() {
+            local component="$1" current="${2#v}" target="${3#v}"
+            local current_core="${current%%-*}" target_core="${target%%-*}"
+            local current_major current_minor current_patch target_major target_minor target_patch
+            local current_prerelease="${current#"$current_core"}" target_prerelease="${target#"$target_core"}"
+            IFS=. read -r current_major current_minor current_patch <<< "$current_core"
+            IFS=. read -r target_major target_minor target_patch <<< "$target_core"
+
+            if (( target_major != current_major || target_minor < current_minor || target_minor > current_minor + 1 )); then
+              echo "Unsupported $component upgrade path: v$current to v$target" >&2
+              return 1
+            fi
+            if (( target_minor == current_minor && target_patch < current_patch )); then
+              echo "$component downgrades are not allowed: v$current to v$target" >&2
+              return 1
+            fi
+            if (( target_minor == current_minor && target_patch == current_patch )); then
+              if [[ -z "$current_prerelease" && -n "$target_prerelease" ]] ||
+                { [[ "$current_prerelease" == -rc.* && "$target_prerelease" == -rc.* ]] &&
+                  (( ${target_prerelease#-rc.} < ${current_prerelease#-rc.} )); }; then
+                echo "$component downgrades are not allowed: v$current to v$target" >&2
+                return 1
+              fi
+            fi
+          }
+
+          check_health() {
+            local attempt node healthy
+            for attempt in {1..60}; do
+              healthy=true
+              for node in "${nodes[@]}"; do
+                if ! talosctl get machinestatus --nodes "$node" --output json \
+                  | jq -e '.spec.stage == "running" and .spec.status.ready == true' > /dev/null; then
+                  healthy=false
+                fi
+              done
+
+              if ! talosctl etcd status --nodes "$CONTROL_PLANE" > /dev/null; then
+                healthy=false
+              fi
+              if ! kubectl get --raw=/readyz > /dev/null; then
+                healthy=false
+              fi
+              if ! kubectl wait --for=condition=Ready nodes --all --timeout=10s > /dev/null; then
+                healthy=false
+              fi
+
+              if [[ "$healthy" == true ]]; then
+                return
+              fi
+              sleep 10
+            done
+
+            echo "Cluster did not become healthy within 10 minutes" >&2
+            return 1
+          }
+
+          check_health
+
+          for node in "${nodes[@]}"; do
+            current_talos="$(current_talos_version "$node")"
+            check_upgrade_path Talos "$current_talos" "$TARGET_TALOS"
+            if [[ "$current_talos" != "$TARGET_TALOS" || "$(node_schematic "$node")" != "$target_schematic" ]]; then
+              talosctl upgrade \
+                --nodes "$node" \
+                --image "$(installer_image "$node")" \
+                --drain=false \
+                --wait \
+                --timeout 30m
+              test "$(current_talos_version "$node")" = "$TARGET_TALOS"
+              test "$(node_schematic "$node")" = "$target_schematic"
+              check_health
+            fi
+          done
+
+          current_kubernetes="$(kubectl version -o json | jq -r '.serverVersion.gitVersion')"
+          check_upgrade_path Kubernetes "$current_kubernetes" "$TARGET_KUBERNETES"
+          if [[ "$current_kubernetes" != "$TARGET_KUBERNETES" ]]; then
+            talosctl upgrade-k8s \
+              --nodes "$CONTROL_PLANE" \
+              --to "${TARGET_KUBERNETES#v}" \
+              --dry-run
+            talosctl upgrade-k8s \
+              --nodes "$CONTROL_PLANE" \
+              --to "${TARGET_KUBERNETES#v}"
+            check_health
+            test "$(kubectl version -o json | jq -r '.serverVersion.gitVersion')" = "$TARGET_KUBERNETES"
+          fi
+
+          check_health

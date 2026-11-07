@@ -24,13 +24,17 @@ provider "flux" {
   }
 
   git = {
-    url    = "ssh://git@gitlab.com/${var.gitlab_owner}/${var.gitlab_repository}.git"
+    url    = "ssh://git@github.com/${var.github_owner}/${var.github_repository}.git"
     branch = "main"
     ssh = {
       username    = "git"
       private_key = tls_private_key.flux.private_key_openssh
     }
   }
+}
+
+provider "github" {
+  owner = var.github_owner
 }
 
 # Universal Auth locally (INFISICAL_UNIVERSAL_AUTH_CLIENT_ID/SECRET), OIDC in CI

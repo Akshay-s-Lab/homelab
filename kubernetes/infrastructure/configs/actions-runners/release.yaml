@@ -37,3 +37,19 @@ spec:
     controllerServiceAccount:
       namespace: arc-systems
       name: arc-gha-rs-controller
+  # Flannel's VXLAN pod MTU is 1450, and job containers on dind's default 1500 MTU bridge hang on TLS.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: AutoscalingRunnerSet
+            patch: |
+              - op: test
+                path: /spec/template/spec/initContainers/1/name
+                value: dind
+              - op: add
+                path: /spec/template/spec/initContainers/1/args/-
+                value: --mtu=1400
+              - op: add
+                path: /spec/template/spec/initContainers/1/args/-
+                value: --default-network-opt=bridge=com.docker.network.driver.mtu=1400

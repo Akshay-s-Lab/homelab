@@ -26,9 +26,6 @@ spec:
       namespace: bluebubbles
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      namespace: blocky
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
       namespace: home-assistant
     - group: gateway.networking.k8s.io
       kind: HTTPRoute

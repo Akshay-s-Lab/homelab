@@ -36,8 +36,7 @@ continues to enforce the existing application routing and Authentik middleware.
 
 Terraform manages the tunnel, remote ingress configuration, and the proxied
 `homelab-gateway.kakatkarakshay.dev` CNAME. ExternalDNS continues to point application
-hostnames at this gateway; no wildcard DNS record is created. Blocky's local DNS
-overrides remain unchanged.
+hostnames at this gateway; no wildcard DNS record is created.
 
 Supply `TF_VAR_cloudflare_tunnel_api_token` locally or the masked GitLab CI variable
 `TF_VAR_CLOUDFLARE_TUNNEL_API_TOKEN`. This management token needs **Account → API Tokens →
@@ -57,8 +56,7 @@ and token before deploying the connectors, verify that connectors are ready, the
 change the gateway DNS record to the tunnel CNAME.
 
 Public uploads are subject to Cloudflare plan limits; use local access or Tailscale
-for uploads that exceed them. Public raw DNS-over-TLS on port 853 is not supported
-by this HTTP tunnel; use Tailscale or an independently reachable endpoint for DoT.
+for uploads that exceed them.
 
 ## State backend
 

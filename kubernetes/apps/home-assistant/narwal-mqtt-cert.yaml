@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: narwal-mqtt-kakatkarakshay-dev
+  namespace: home-assistant
+spec:
+  secretName: narwal-mqtt-tls
+  dnsNames:
+    - narwal-mqtt.kakatkarakshay.dev
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer

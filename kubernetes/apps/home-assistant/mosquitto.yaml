@@ -5,11 +5,19 @@ metadata:
   namespace: home-assistant
 data:
   mosquitto.conf: |
-    listener 1883 0.0.0.0
     allow_anonymous true
+    listener 1883 0.0.0.0
+    listener 8883 0.0.0.0
+    certfile /mosquitto/certs/tls.crt
+    keyfile /mosquitto/certs/tls.key
+    listener 443 0.0.0.0
+    protocol websockets
+    certfile /mosquitto/certs/tls.crt
+    keyfile /mosquitto/certs/tls.key
     persistence true
     persistence_location /mosquitto/data/
     log_dest stdout
+    log_type all
 ---
 apiVersion: v1
 kind: Service
@@ -41,6 +49,8 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: mosquitto
+      annotations:
+        k8s.v1.cni.cncf.io/networks: '[{"name":"iot","namespace":"home-assistant","ips":["192.168.10.35/24"]}]'
     spec:
       serviceAccountName: mosquitto
       automountServiceAccountToken: false
@@ -63,6 +73,10 @@ spec:
           ports:
             - name: mqtt
               containerPort: 1883
+            - name: mqtt-tls
+              containerPort: 8883
+            - name: mqtt-ws
+              containerPort: 443
           readinessProbe:
             tcpSocket:
               port: mqtt
@@ -89,12 +103,18 @@ spec:
             - name: config
               mountPath: /mosquitto/config
               readOnly: true
+            - name: certs
+              mountPath: /mosquitto/certs
+              readOnly: true
             - name: data
               mountPath: /mosquitto/data
       volumes:
         - name: config
           configMap:
             name: mosquitto
+        - name: certs
+          secret:
+            secretName: narwal-mqtt-tls
         - name: data
           persistentVolumeClaim:
             claimName: mosquitto-data

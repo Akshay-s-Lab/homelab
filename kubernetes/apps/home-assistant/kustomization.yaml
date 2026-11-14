@@ -10,6 +10,7 @@ resources:
   - home-assistant-release.yaml
   - node-red-release.yaml
   - matter-server.yaml
+  - narwal-mqtt-cert.yaml
   - mosquitto.yaml
   - gateway.yaml
   - route.yaml

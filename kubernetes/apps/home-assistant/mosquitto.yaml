@@ -127,6 +127,7 @@ spec:
             - -ec
             - |
               file=/mosquitto/auth/passwd
+              rm -f "$file"
               mosquitto_passwd -c -b "$file" homeassistant "$(cat /secrets/users/homeassistant)"
               mosquitto_passwd -b "$file" nodered "$(cat /secrets/users/nodered)"
               cat /secrets/robot/robot.passwd >> "$file"
@@ -140,6 +141,8 @@ spec:
           volumeMounts:
             - name: auth
               mountPath: /mosquitto/auth
+            - name: init-tmp
+              mountPath: /tmp
             - name: users
               mountPath: /secrets/users
               readOnly: true
@@ -201,6 +204,10 @@ spec:
             name: mosquitto
             defaultMode: 0440
         - name: auth
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: init-tmp
           emptyDir:
             medium: Memory
             sizeLimit: 1Mi

@@ -1,0 +1,65 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-dns-controld
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: external-dns-controld
+  targetNamespace: external-dns
+  dependsOn:
+    - name: traefik
+  chart:
+    spec:
+      chart: external-dns
+      version: 1.23.0
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: external-dns
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    provider:
+      name: webhook
+      webhook:
+        image:
+          repository: ghcr.io/akshay-s-lab/external-dns-controld-webhook
+          tag: 0.1.0@sha256:723ca84feebf6c3e3237adb3c152d33ad48ab592ba2d8c693fd54181ee68d5d4
+        env:
+          - name: CONTROLD_API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: controld-credentials
+                key: api-token
+          - name: CONTROLD_PROFILE_ID
+            value: 512900pnqviln
+          - name: DOMAIN_FILTER
+            value: kakatkarakshay.dev
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+    sources:
+      - gateway-httproute
+      - traefik-proxy
+    domainFilters:
+      - kakatkarakshay.dev
+    policy: sync
+    registry: noop
+    extraArgs:
+      - --annotation-prefix=controld.external-dns.kubernetes.io/
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi

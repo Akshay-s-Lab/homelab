@@ -42,6 +42,7 @@ jobs:
       TF_VAR_infisical_host: ${{ vars.TF_VAR_INFISICAL_HOST }}
       TF_VAR_infisical_org_id: ${{ vars.TF_VAR_INFISICAL_ORG_ID }}
       TF_VAR_authentik_outpost_token: ${{ secrets.TF_VAR_AUTHENTIK_OUTPOST_TOKEN }}
+      TF_VAR_controld_api_token: ${{ secrets.TF_VAR_CONTROLD_API_TOKEN }}
       TF_VAR_cloudflare_zone: ${{ vars.TF_VAR_CLOUDFLARE_ZONE }}
       TF_VAR_cloudflare_zone_id: ${{ vars.TF_VAR_CLOUDFLARE_ZONE_ID }}
       TF_VAR_cloudflare_tunnel_api_token: ${{ secrets.TF_VAR_CLOUDFLARE_TUNNEL_API_TOKEN }}

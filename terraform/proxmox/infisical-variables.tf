@@ -31,3 +31,9 @@ variable "authentik_outpost_token" {
   type        = string
   sensitive   = true
 }
+
+variable "controld_api_token" {
+  description = "Control D API token with write access, used by the external-dns Control D webhook."
+  type        = string
+  sensitive   = true
+}

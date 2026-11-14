@@ -5,6 +5,7 @@ metadata:
   namespace: home-assistant
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
+    controld.external-dns.kubernetes.io/target: 192.168.30.10
 spec:
   gatewayClassName: traefik
   listeners:
@@ -24,6 +25,7 @@ metadata:
   namespace: home-assistant
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
+    controld.external-dns.kubernetes.io/target: 192.168.30.10
 spec:
   gatewayClassName: traefik
   listeners:

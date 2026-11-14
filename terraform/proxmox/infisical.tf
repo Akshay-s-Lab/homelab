@@ -100,6 +100,22 @@ resource "infisical_secret" "authentik_outpost_token" {
   value        = var.authentik_outpost_token
 }
 
+resource "infisical_secret_folder" "controld" {
+  project_id       = infisical_project.homelab.id
+  environment_slug = var.infisical_environment_slug
+  folder_path      = "/platform"
+  name             = "controld"
+  description      = "Control D API token for the external-dns Control D webhook."
+}
+
+resource "infisical_secret" "controld_api_token" {
+  workspace_id = infisical_project.homelab.id
+  env_slug     = var.infisical_environment_slug
+  folder_path  = infisical_secret_folder.controld.path
+  name         = "API_TOKEN"
+  value        = var.controld_api_token
+}
+
 
 
 

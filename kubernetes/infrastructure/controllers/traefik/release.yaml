@@ -123,6 +123,7 @@ spec:
           namespace: traefik
           annotations:
             external-dns.kubernetes.io/target: homelab-gateway.kakatkarakshay.dev
+            controld.external-dns.kubernetes.io/target: 192.168.30.10
         spec:
           entryPoints:
             - websecure

@@ -11,6 +11,9 @@ data:
     plugin_load acl /usr/lib/mosquitto_acl_file.so
     plugin_opt_acl_file /mosquitto/auth/acl
 
+    plugin_load robot_acl /usr/lib/mosquitto_acl_file.so
+    plugin_opt_acl_file /mosquitto/auth/acl_robot
+
     listener 1883
     bind_interface eth0
     listener_allow_anonymous false
@@ -21,9 +24,8 @@ data:
     bind_interface net1
     certfile /mosquitto/certs/tls.crt
     keyfile /mosquitto/certs/tls.key
-    listener_allow_anonymous false
-    plugin_use passwords
-    plugin_use acl
+    listener_allow_anonymous true
+    plugin_use robot_acl
     max_connections 4
 
     listener 443
@@ -31,9 +33,8 @@ data:
     protocol websockets
     certfile /mosquitto/certs/tls.crt
     keyfile /mosquitto/certs/tls.key
-    listener_allow_anonymous false
-    plugin_use passwords
-    plugin_use acl
+    listener_allow_anonymous true
+    plugin_use robot_acl
     max_connections 4
 
     persistence true
@@ -46,7 +47,7 @@ data:
 
     user nodered
     topic readwrite #
-
+  acl_robot: |
     user /hEA7OEshlx/6430398efcad4c54b980592238d638cb
     topic readwrite /hEA7OEshlx/6430398efcad4c54b980592238d638cb/#
 ---
@@ -119,6 +120,26 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
+        - name: robot-only-firewall
+          image: docker.io/nicolaka/netshoot:v0.13@sha256:a20c2531bf35436ed3766cd6cfe89d352b050ccc4d7005ce6400adf97503da1b
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -ec
+            - |
+              iptables -A INPUT -i net1 -p tcp -m multiport --dports 8883,443 ! -s 192.168.10.239 -j REJECT --reject-with tcp-reset
+              ip6tables -A INPUT -i net1 -p tcp -m multiport --dports 8883,443 -j REJECT --reject-with tcp-reset
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_ADMIN
+            readOnlyRootFilesystem: true
         - name: password-file
           image: docker.io/library/eclipse-mosquitto:2.1.2-alpine@sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98
           imagePullPolicy: IfNotPresent
@@ -130,10 +151,10 @@ spec:
               rm -f "$file"
               mosquitto_passwd -c -b "$file" homeassistant "$(cat /secrets/users/homeassistant)"
               mosquitto_passwd -b "$file" nodered "$(cat /secrets/users/nodered)"
-              cat /secrets/robot/robot.passwd >> "$file"
               chmod 0400 "$file"
               cat /config/acl > /mosquitto/auth/acl
-              chmod 0400 /mosquitto/auth/acl
+              cat /config/acl_robot > /mosquitto/auth/acl_robot
+              chmod 0400 /mosquitto/auth/acl /mosquitto/auth/acl_robot
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -150,9 +171,6 @@ spec:
               readOnly: true
             - name: users
               mountPath: /secrets/users
-              readOnly: true
-            - name: robot
-              mountPath: /secrets/robot
               readOnly: true
       containers:
         - name: mosquitto
@@ -219,10 +237,6 @@ spec:
         - name: users
           secret:
             secretName: mosquitto-users
-            defaultMode: 0440
-        - name: robot
-          secret:
-            secretName: mosquitto-robot-passwd
             defaultMode: 0440
         - name: certs
           secret:

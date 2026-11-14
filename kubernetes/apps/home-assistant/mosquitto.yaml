@@ -24,6 +24,9 @@ kind: Service
 metadata:
   name: mosquitto
   namespace: home-assistant
+  annotations:
+    controld.external-dns.kubernetes.io/hostname: mqtt.narwaltech.com,*-mqtt.narwaltech.com
+    controld.external-dns.kubernetes.io/target: 192.168.10.35
 spec:
   type: ClusterIP
   selector:

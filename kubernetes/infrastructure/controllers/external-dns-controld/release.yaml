@@ -39,7 +39,7 @@ spec:
           - name: CONTROLD_PROFILE_ID
             value: 512900pnqviln
           - name: DOMAIN_FILTER
-            value: kakatkarakshay.dev
+            value: kakatkarakshay.dev,narwaltech.com
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -53,8 +53,10 @@ spec:
     sources:
       - gateway-httproute
       - traefik-proxy
+      - service
     domainFilters:
       - kakatkarakshay.dev
+      - narwaltech.com
     policy: sync
     registry: noop
     extraArgs:

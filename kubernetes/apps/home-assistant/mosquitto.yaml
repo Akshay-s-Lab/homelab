@@ -5,19 +5,72 @@ metadata:
   namespace: home-assistant
 data:
   mosquitto.conf: |
-    allow_anonymous true
-    listener 1883 0.0.0.0
-    listener 8883 0.0.0.0
+    plugin_load passwords /usr/lib/mosquitto_password_file.so
+    plugin_opt_password_file /mosquitto/auth/passwd
+
+    plugin_load acl /usr/lib/mosquitto_acl_file.so
+    plugin_opt_acl_file /mosquitto/config/acl
+
+    listener 1883
+    bind_interface eth0
+    listener_allow_anonymous false
+    plugin_use passwords
+    plugin_use acl
+
+    listener 8883
+    bind_interface net1
     certfile /mosquitto/certs/tls.crt
     keyfile /mosquitto/certs/tls.key
-    listener 443 0.0.0.0
+    listener_allow_anonymous false
+    plugin_use passwords
+    plugin_use acl
+    max_connections 4
+
+    listener 443
+    bind_interface net1
     protocol websockets
     certfile /mosquitto/certs/tls.crt
     keyfile /mosquitto/certs/tls.key
+    listener_allow_anonymous false
+    plugin_use passwords
+    plugin_use acl
+    max_connections 4
+
     persistence true
     persistence_location /mosquitto/data/
     log_dest stdout
     log_type all
+  acl: |
+    user homeassistant
+    topic readwrite #
+
+    user nodered
+    topic readwrite #
+
+    user /hEA7OEshlx/6430398efcad4c54b980592238d638cb
+    topic readwrite /hEA7OEshlx/6430398efcad4c54b980592238d638cb/#
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mosquitto-users
+  namespace: home-assistant
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical
+  target:
+    name: mosquitto-users
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: homeassistant
+      remoteRef:
+        key: /platform/mosquitto/HOMEASSISTANT_PASSWORD
+    - secretKey: nodered
+      remoteRef:
+        key: /platform/mosquitto/NODERED_PASSWORD
 ---
 apiVersion: v1
 kind: Service
@@ -65,6 +118,34 @@ spec:
         runAsGroup: 1883
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        - name: password-file
+          image: docker.io/library/eclipse-mosquitto:2.1.2-alpine@sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -ec
+            - |
+              file=/mosquitto/auth/passwd
+              mosquitto_passwd -c -b "$file" homeassistant "$(cat /secrets/users/homeassistant)"
+              mosquitto_passwd -b "$file" nodered "$(cat /secrets/users/nodered)"
+              cat /secrets/robot/robot.passwd >> "$file"
+              chmod 0400 "$file"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: auth
+              mountPath: /mosquitto/auth
+            - name: users
+              mountPath: /secrets/users
+              readOnly: true
+            - name: robot
+              mountPath: /secrets/robot
+              readOnly: true
       containers:
         - name: mosquitto
           image: docker.io/library/eclipse-mosquitto:2.1.2-alpine@sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98
@@ -106,6 +187,9 @@ spec:
             - name: config
               mountPath: /mosquitto/config
               readOnly: true
+            - name: auth
+              mountPath: /mosquitto/auth
+              readOnly: true
             - name: certs
               mountPath: /mosquitto/certs
               readOnly: true
@@ -115,6 +199,19 @@ spec:
         - name: config
           configMap:
             name: mosquitto
+            defaultMode: 0440
+        - name: auth
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: users
+          secret:
+            secretName: mosquitto-users
+            defaultMode: 0440
+        - name: robot
+          secret:
+            secretName: mosquitto-robot-passwd
+            defaultMode: 0440
         - name: certs
           secret:
             secretName: narwal-mqtt-tls

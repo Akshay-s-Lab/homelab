@@ -9,7 +9,7 @@ data:
     plugin_opt_password_file /mosquitto/auth/passwd
 
     plugin_load acl /usr/lib/mosquitto_acl_file.so
-    plugin_opt_acl_file /mosquitto/config/acl
+    plugin_opt_acl_file /mosquitto/auth/acl
 
     listener 1883
     bind_interface eth0
@@ -132,6 +132,8 @@ spec:
               mosquitto_passwd -b "$file" nodered "$(cat /secrets/users/nodered)"
               cat /secrets/robot/robot.passwd >> "$file"
               chmod 0400 "$file"
+              cat /config/acl > /mosquitto/auth/acl
+              chmod 0400 /mosquitto/auth/acl
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -143,6 +145,9 @@ spec:
               mountPath: /mosquitto/auth
             - name: init-tmp
               mountPath: /tmp
+            - name: config
+              mountPath: /config
+              readOnly: true
             - name: users
               mountPath: /secrets/users
               readOnly: true

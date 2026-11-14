@@ -29,7 +29,7 @@ spec:
       webhook:
         image:
           repository: ghcr.io/akshay-s-lab/external-dns-controld-webhook
-          tag: 0.1.0@sha256:723ca84feebf6c3e3237adb3c152d33ad48ab592ba2d8c693fd54181ee68d5d4
+          tag: 0.1.1@sha256:ef818402861cb87bdb3fe688e2de46241722c43ae61b1baaf584a5a400896354
         env:
           - name: CONTROLD_API_TOKEN
             valueFrom:
@@ -59,6 +59,7 @@ spec:
     registry: noop
     extraArgs:
       - --annotation-prefix=controld.external-dns.kubernetes.io/
+      - --webhook-provider-url=http://127.0.0.1:8888
     resources:
       requests:
         cpu: 20m

@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - bluebubbles
   - home-assistant
+  - jiotv
   - runner-up

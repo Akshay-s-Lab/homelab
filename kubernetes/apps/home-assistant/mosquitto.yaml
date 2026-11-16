@@ -14,11 +14,24 @@ data:
     plugin_load robot_acl /usr/lib/mosquitto_acl_file.so
     plugin_opt_acl_file /mosquitto/auth/acl_robot
 
+    plugin_load glasshouse_passwords /usr/lib/mosquitto_password_file.so
+    plugin_opt_password_file /mosquitto/auth/passwd_glasshouse
+
+    plugin_load glasshouse_acl /usr/lib/mosquitto_acl_file.so
+    plugin_opt_acl_file /mosquitto/auth/acl_glasshouse
+
     listener 1883
     bind_interface eth0
     listener_allow_anonymous false
     plugin_use passwords
     plugin_use acl
+
+    listener 1883
+    bind_interface net1
+    listener_allow_anonymous false
+    plugin_use glasshouse_passwords
+    plugin_use glasshouse_acl
+    max_connections 4
 
     listener 8883
     bind_interface net1
@@ -50,6 +63,9 @@ data:
   acl_robot: |
     user /hEA7OEshlx/6430398efcad4c54b980592238d638cb
     topic readwrite /hEA7OEshlx/6430398efcad4c54b980592238d638cb/#
+  acl_glasshouse: |
+    user glasshouse
+    topic readwrite #
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -72,6 +88,9 @@ spec:
     - secretKey: nodered
       remoteRef:
         key: /platform/mosquitto/NODERED_PASSWORD
+    - secretKey: glasshouse
+      remoteRef:
+        key: /platform/mosquitto/GLASSHOUSE_PASSWORD
 ---
 apiVersion: v1
 kind: Service
@@ -128,7 +147,8 @@ spec:
             - -ec
             - |
               iptables -A INPUT -i net1 -p tcp -m multiport --dports 8883,443 ! -s 192.168.10.239 -j REJECT --reject-with tcp-reset
-              ip6tables -A INPUT -i net1 -p tcp -m multiport --dports 8883,443 -j REJECT --reject-with tcp-reset
+              iptables -A INPUT -i net1 -p tcp --dport 1883 ! -s 192.168.1.12 -j REJECT --reject-with tcp-reset
+              ip6tables -A INPUT -i net1 -p tcp -m multiport --dports 1883,8883,443 -j REJECT --reject-with tcp-reset
           securityContext:
             runAsNonRoot: false
             runAsUser: 0
@@ -152,9 +172,12 @@ spec:
               mosquitto_passwd -c -b "$file" homeassistant "$(cat /secrets/users/homeassistant)"
               mosquitto_passwd -b "$file" nodered "$(cat /secrets/users/nodered)"
               chmod 0400 "$file"
+              mosquitto_passwd -c -b /mosquitto/auth/passwd_glasshouse glasshouse "$(cat /secrets/users/glasshouse)"
+              chmod 0400 /mosquitto/auth/passwd_glasshouse
               cat /config/acl > /mosquitto/auth/acl
               cat /config/acl_robot > /mosquitto/auth/acl_robot
-              chmod 0400 /mosquitto/auth/acl /mosquitto/auth/acl_robot
+              cat /config/acl_glasshouse > /mosquitto/auth/acl_glasshouse
+              chmod 0400 /mosquitto/auth/acl /mosquitto/auth/acl_robot /mosquitto/auth/acl_glasshouse
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

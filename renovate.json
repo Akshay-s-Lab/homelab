@@ -31,6 +31,11 @@
     },
     {
       "matchManagers": ["flux"],
+      "matchDepTypes": ["HelmChart"],
+      "pinDigests": false
+    },
+    {
+      "matchManagers": ["flux"],
       "matchDatasources": ["git-refs"],
       "matchFileNames": ["kubernetes/clusters/*/*.yaml"],
       "enabled": false

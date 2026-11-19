@@ -6,6 +6,7 @@ resources:
   - storage.yaml
   - repositories.yaml
   - database.yaml
+  - google-assistant.yaml
   - iot-network.yaml
   - home-assistant-release.yaml
   - node-red-release.yaml

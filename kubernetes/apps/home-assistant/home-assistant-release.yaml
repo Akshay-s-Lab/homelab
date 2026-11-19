@@ -59,12 +59,6 @@ spec:
       templateConfig: |-
         default_config:
 
-        http:
-          use_x_forwarded_for: true
-          trusted_proxies:
-            - 10.244.0.0/16
-            - fd00:10:244::/56
-
         recorder:
           purge_keep_days: 30
           commit_interval: 3
@@ -73,6 +67,35 @@ spec:
         automation: !include automations.yaml
         script: !include scripts.yaml
         scene: !include scenes.yaml
+
+        rest:
+          - resource_template: >-
+              https://sachet.ndma.gov.in/cap_public_website/FetchLocationWiseAlerts?lat={{`{{ state_attr('zone.home', 'latitude') }}`}}&long={{`{{ state_attr('zone.home', 'longitude') }}`}}&radius=20
+            method: POST
+            headers:
+              Content-Type: application/json
+            payload: "{}"
+            scan_interval: 300
+            timeout: 30
+            sensor:
+              - name: SACHET Local Alerts
+                unique_id: sachet_local_alerts
+                icon: mdi:alert-outline
+                value_template: "{{`{{ value_json.alerts | default([]) | count }}`}}"
+                json_attributes:
+                  - alerts
+
+        google_assistant:
+          project_id: kakatkarakshaydev
+          service_account: !include /secrets/google-assistant/service_account.json
+          report_state: true
+          exposed_domains:
+            - climate
+            - fan
+            - light
+            - scene
+            - script
+            - vacuum
       initContainer:
         image: ghcr.io/home-assistant/home-assistant:2026.11.2@sha256:493a07e8f6530fc640223f4a0a5248f20a61ca2f718bb1d31efbf08a2c5ea28f
       initScript: |-
@@ -88,6 +111,14 @@ spec:
             touch "/config/$include_file"
           fi
         done
+    additionalVolumes:
+      - name: google-assistant
+        secret:
+          secretName: google-assistant
+    additionalMounts:
+      - name: google-assistant
+        mountPath: /secrets/google-assistant
+        readOnly: true
     resources:
       requests:
         cpu: 75m

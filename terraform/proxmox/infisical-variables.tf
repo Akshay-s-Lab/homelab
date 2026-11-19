@@ -37,3 +37,9 @@ variable "controld_api_token" {
   type        = string
   sensitive   = true
 }
+
+variable "google_assistant_service_account" {
+  description = "JSON key of the Google service account Home Assistant uses to report state to HomeGraph."
+  type        = string
+  sensitive   = true
+}

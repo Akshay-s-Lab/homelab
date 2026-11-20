@@ -182,3 +182,19 @@ resource "infisical_secret" "loki_client_key" {
   name         = "CLIENT_KEY"
   value        = tls_private_key.loki_client.private_key_pem
 }
+
+resource "infisical_secret_folder" "zerossl" {
+  project_id       = infisical_project.homelab.id
+  environment_slug = var.infisical_environment_slug
+  folder_path      = "/platform"
+  name             = "zerossl"
+  description      = "ZeroSSL ACME external account binding for cert-manager."
+}
+
+resource "infisical_secret" "zerossl_eab_hmac_key" {
+  workspace_id = infisical_project.homelab.id
+  env_slug     = var.infisical_environment_slug
+  folder_path  = infisical_secret_folder.zerossl.path
+  name         = "EAB_HMAC_KEY"
+  value        = var.zerossl_eab_hmac_key
+}

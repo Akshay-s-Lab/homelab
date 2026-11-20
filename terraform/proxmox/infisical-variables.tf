@@ -43,3 +43,9 @@ variable "google_assistant_service_account" {
   type        = string
   sensitive   = true
 }
+
+variable "zerossl_eab_hmac_key" {
+  description = "HMAC key of the ZeroSSL ACME external account binding used by cert-manager."
+  type        = string
+  sensitive   = true
+}

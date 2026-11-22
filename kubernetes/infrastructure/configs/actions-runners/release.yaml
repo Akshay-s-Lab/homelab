@@ -34,6 +34,10 @@ spec:
     maxRunners: 3
     containerMode:
       type: dind
+    template:
+      spec:
+        nodeSelector:
+          kubernetes.io/hostname: driving-goldfish
     controllerServiceAccount:
       namespace: arc-systems
       name: arc-gha-rs-controller

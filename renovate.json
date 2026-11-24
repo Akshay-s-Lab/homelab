@@ -6,7 +6,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "automerge": true,
-  "rebaseWhen": "conflicted",
+  "rebaseWhen": "auto",
   "prHourlyLimit": 5,
   "flux": {
     "managerFilePatterns": ["kubernetes/**/*.yaml", "kubernetes/**/*.yml"]

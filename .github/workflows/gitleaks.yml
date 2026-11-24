@@ -3,6 +3,7 @@ name: Secret Scanning
 on:
   pull_request:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,8 @@ jobs:
 
       - name: Set up tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          cache: false
 
       - name: Scan for secrets
         run: gitleaks git --redact --verbose --log-opts="--all" .

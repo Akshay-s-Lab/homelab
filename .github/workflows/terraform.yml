@@ -67,6 +67,8 @@ jobs:
 
       - name: Set up tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          cache: false
 
       - name: Fetch OIDC token for Infisical
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

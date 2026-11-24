@@ -55,5 +55,26 @@ spec:
               name: openspeedtest
             patch: |
               - op: add
+                path: /metadata/annotations
+                value:
+                  reloader.stakater.com/auto: "true"
+              - op: add
                 path: /spec/template/spec/automountServiceAccountToken
                 value: false
+              - op: add
+                path: /spec/template/spec/containers/0/env
+                value:
+                  - name: DOMAIN_NAME
+                    value: ""
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts
+                value:
+                  - name: nginx-config
+                    mountPath: /etc/nginx/conf.d
+                    readOnly: true
+              - op: add
+                path: /spec/template/spec/volumes
+                value:
+                  - name: nginx-config
+                    configMap:
+                      name: openspeedtest-nginx

@@ -6,8 +6,8 @@ metadata:
 spec:
   interval: 24h
   ref:
-    tag: v8.7.0
-    commit: 9cc6050ab00a0c56d84ba0279e518a00367363e7
+    tag: v8.7.1
+    commit: 9aea5b81a82aa262567bb4345c1caf2510d026dc
   url: https://github.com/kubernetes-csi/external-snapshotter.git
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1

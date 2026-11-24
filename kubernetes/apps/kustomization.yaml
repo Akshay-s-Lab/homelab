@@ -4,4 +4,5 @@ resources:
   - bluebubbles
   - home-assistant
   - jiotv
+  - openspeedtest
   - runner-up

@@ -1,0 +1,32 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: local-only
+  namespace: openspeedtest
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.0.0/16
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openspeedtest
+  namespace: openspeedtest
+  annotations:
+    external-dns.kubernetes.io/controller: local-only
+spec:
+  parentRefs:
+    - name: openspeedtest
+  hostnames:
+    - speedtest.kakatkarakshay.dev
+  rules:
+    - filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: local-only
+      backendRefs:
+        - name: openspeedtest
+          port: 3000

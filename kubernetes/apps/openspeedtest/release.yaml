@@ -1,0 +1,68 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openspeedtest
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: openspeedtest
+  targetNamespace: openspeedtest
+  chart:
+    spec:
+      chart: openspeedtest
+      version: 0.1.2
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: openspeedtest
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    image:
+      repository: docker.io/openspeedtest/latest
+      tag: v2.0.9@sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8
+      pullPolicy: IfNotPresent
+    serviceAccount:
+      create: false
+    service:
+      type: ClusterIP
+      port: 3000
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 101
+      runAsGroup: 101
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Service
+              name: openspeedtest
+            patch: |
+              - op: add
+                path: /metadata/annotations
+                value:
+                  controld.external-dns.kubernetes.io/hostname: speedtest.kakatkarakshay.dev
+                  controld.external-dns.kubernetes.io/target: 192.168.30.10
+          - target:
+              kind: Deployment
+              name: openspeedtest
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false

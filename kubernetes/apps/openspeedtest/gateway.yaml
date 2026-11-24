@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: openspeedtest
+  namespace: openspeedtest
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+    external-dns.kubernetes.io/target: 192.168.30.10
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: https
+      hostname: speedtest.kakatkarakshay.dev
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: speedtest-kakatkarakshay-dev-tls

@@ -45,9 +45,6 @@ spec:
             env:
               - name: CUSTOM_ACTIONS_RESULTS_URL
                 value: http://gha-cache.gha-cache.svc.cluster.local:3000/
-            resources:
-              requests:
-                memory: 4Gi
     controllerServiceAccount:
       namespace: arc-systems
       name: arc-gha-rs-controller

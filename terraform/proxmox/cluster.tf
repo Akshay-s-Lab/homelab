@@ -269,17 +269,6 @@ resource "talos_machine_configuration_apply" "node" {
           enabled    = true
           conditions = [{ path = "/livez" }, { path = "/readyz" }, { path = "/healthz" }]
         }
-        jwt = [{
-          issuer = {
-            url                 = "https://auth.kakatkarakshay.dev/application/o/kubernetes/"
-            audiences           = ["kubernetes"]
-            audienceMatchPolicy = "MatchAny"
-          }
-          claimMappings = {
-            username = { claim = "preferred_username", prefix = "authentik:" }
-            groups   = { claim = "groups", prefix = "authentik:" }
-          }
-        }]
       }
     })
   ] : [])

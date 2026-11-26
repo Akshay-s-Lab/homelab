@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: proxy
-          image: ghcr.io/goauthentik/proxy:2026.8.7@sha256:69efdaaab67dd247ff9d17476cbf0a8b2d1258ced2b65e48ad340ea559625ff2
+          image: ghcr.io/goauthentik/proxy:2026.8.7@sha256:fb5173f4f41add451f20b65490248ddaebea70ff0b552ec7b2520ebfdaf61d36
           ports:
             - name: http
               containerPort: 9000

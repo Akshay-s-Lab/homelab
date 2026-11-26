@@ -4,6 +4,7 @@ resources:
   - external-secrets
   - cert-manager
   - authentik-rbac.yaml
+  - cluster-admins.yaml
   - headlamp-access.yaml
   - traefik-certificates.yaml
   - longhorn

@@ -2,7 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - bluebubbles
+  - gha-cache
   - home-assistant
   - jiotv
+  - nix-cache
   - openspeedtest
   - runner-up

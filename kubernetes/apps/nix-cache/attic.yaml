@@ -1,0 +1,143 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: attic
+  namespace: nix-cache
+data:
+  server.toml: |
+    listen = "[::]:8080"
+    allowed-hosts = ["nix-cache.kakatkarakshay.dev"]
+    api-endpoint = "https://nix-cache.kakatkarakshay.dev/"
+
+    [database]
+    url = "sqlite:///var/lib/attic/server.db?mode=rwc"
+
+    [storage]
+    type = "local"
+    path = "/var/lib/attic/storage"
+
+    [chunking]
+    nar-size-threshold = 65536
+    min-size = 16384
+    avg-size = 65536
+    max-size = 262144
+
+    [compression]
+    type = "zstd"
+    level = 3
+
+    [garbage-collection]
+    interval = "12 hours"
+    default-retention-period = "30 days"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: attic
+  namespace: nix-cache
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical
+  target:
+    name: attic
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64
+      remoteRef:
+        key: /platform/attic/TOKEN_RS256_SECRET_BASE64
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: attic
+  namespace: nix-cache
+spec:
+  selector:
+    app.kubernetes.io/name: attic
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attic
+  namespace: nix-cache
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: attic
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: attic
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: viable-cricket
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: attic
+          image: ghcr.io/zhaofengli/attic:latest@sha256:18574aba70fc89d2b695273fbe2e7b2f8ad7e8e786b4cc535124fbe14bada1d0
+          args: ["-f", "/etc/attic/server.toml", "--mode", "monolithic"]
+          envFrom:
+            - secretRef:
+                name: attic
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: http
+          livenessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: config
+              mountPath: /etc/attic
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/attic
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: attic
+        - name: data
+          persistentVolumeClaim:
+            claimName: attic-data
+        - name: tmp
+          emptyDir: {}

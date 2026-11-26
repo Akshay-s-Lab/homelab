@@ -5,6 +5,5 @@ resources:
   - gha-cache
   - home-assistant
   - jiotv
-  - nix-cache
   - openspeedtest
   - runner-up

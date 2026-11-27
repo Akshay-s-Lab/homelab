@@ -107,3 +107,9 @@ variable "github_repository" {
   type        = string
   default     = "homelab"
 }
+
+variable "private_repository" {
+  description = "Name of the private GitHub repository Flux syncs alongside homelab."
+  type        = string
+  default     = "homelab-pvt"
+}

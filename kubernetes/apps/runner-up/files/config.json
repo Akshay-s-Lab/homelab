@@ -22,16 +22,6 @@
       "places": [
         { "id": "mini", "provider": "host", "pools": ["self-hosted-mac"], "cores": 6, "memoryMB": 6144 }
       ]
-    },
-    {
-      "name": "Air",
-      "ssh": ["-F", "/etc/runner-up/ssh_config", "air"],
-      "agent": "/run/current-system/sw/bin/runner-up",
-      "cores": 10,
-      "memoryMB": 16384,
-      "places": [
-        { "id": "air", "provider": "host", "pools": ["self-hosted-mac"], "cores": 8, "memoryMB": 12288 }
-      ]
     }
   ]
 }

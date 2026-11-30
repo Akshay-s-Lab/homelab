@@ -6,21 +6,6 @@ metadata:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: air
-  namespace: cluster-admins
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: air-token
-  namespace: cluster-admins
-  annotations:
-    kubernetes.io/service-account.name: air
-type: kubernetes.io/service-account-token
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
   name: fuyu
   namespace: cluster-admins
 ---
@@ -72,9 +57,6 @@ roleRef:
   kind: ClusterRole
   name: cluster-admin
 subjects:
-  - kind: ServiceAccount
-    name: air
-    namespace: cluster-admins
   - kind: ServiceAccount
     name: fuyu
     namespace: cluster-admins

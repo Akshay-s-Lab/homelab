@@ -1,9 +1,6 @@
 Host mini
   HostName 192.168.1.13
 
-Host air
-  HostName 192.168.1.11
-
 Host *
   User akshay
   IdentityFile /run/secrets/runner-up/ssh_private_key

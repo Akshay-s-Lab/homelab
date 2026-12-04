@@ -45,8 +45,6 @@ spec:
           env:
             - name: API_BASE_URL
               value: http://gha-cache.gha-cache.svc.cluster.local:3000
-            - name: ACTIONS_TOKEN_AUDIENCE
-              value: https://github.com/Akshay-s-Lab
             - name: CACHE_MAX_SIZE_BYTES
               value: "53687091200"
           ports:

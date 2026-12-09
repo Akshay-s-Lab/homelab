@@ -1,4 +1,4 @@
 {
-  "talos": "v1.14.7",
-  "kubernetes": "v1.37.3"
+  "talos": "v1.14.8",
+  "kubernetes": "v1.37.4"
 }

@@ -29,7 +29,7 @@ spec:
       deployment:
         resources:
           requests:
-            cpu: 10m
-            memory: 64Mi
+            cpu: 5m
+            memory: 80Mi
           limits:
-            memory: 128Mi
+            memory: 160Mi

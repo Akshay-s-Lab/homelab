@@ -22,7 +22,6 @@ metadata:
 spec:
   dependsOn:
     - name: infrastructure-controllers
-    - name: external-snapshotter-crds
   interval: 10m
   retryInterval: 1m
   path: ./kubernetes/infrastructure/configs

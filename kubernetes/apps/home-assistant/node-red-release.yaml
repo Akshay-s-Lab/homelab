@@ -38,7 +38,7 @@ spec:
       existingClaim: node-red
     resources:
       requests:
-        cpu: 50m
-        memory: 256Mi
+        cpu: 5m
+        memory: 112Mi
       limits:
         memory: 1Gi

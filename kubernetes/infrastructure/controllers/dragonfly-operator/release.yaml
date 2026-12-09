@@ -27,14 +27,14 @@ spec:
         tag: v1.8.0@sha256:953b5aab07963e2ccc4c61ab6e6bc0d27bfdda6301d81dc2b807396dfef6e6a3
       resources:
         requests:
-          cpu: 25m
+          cpu: 5m
           memory: 64Mi
         limits:
           memory: 256Mi
     rbacProxy:
       resources:
         requests:
-          cpu: 10m
+          cpu: 5m
           memory: 64Mi
         limits:
           cpu: 50m

@@ -263,6 +263,33 @@ resource "talos_machine_configuration_apply" "node" {
     ], each.value.role == "controlplane" ? [
     yamlencode({
       apiVersion = "v1alpha1"
+      kind       = "KubeAPIServerConfig"
+      env        = { GOMEMLIMIT = "1280MiB" }
+      resources  = { requests = { cpu = "145m", memory = "1280Mi" } }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeControllerManagerConfig"
+      extraArgs  = { terminated-pod-gc-threshold = "1" }
+      resources  = { requests = { cpu = "20m", memory = "192Mi" } }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeSchedulerConfig"
+      resources  = { requests = { cpu = "5m", memory = "64Mi" } }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeProxyConfig"
+      resources  = { requests = { cpu = "5m", memory = "80Mi" } }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeFlannelCNIConfig"
+      resources  = { requests = { cpu = "5m", memory = "64Mi" } }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
       kind       = "KubeAuthenticationConfig"
       configuration = {
         anonymous = {

@@ -42,6 +42,7 @@ spec:
                 - name: cert-approver
                   resources:
                     requests:
-                      memory: "64Mi"
+                      cpu: "5m"
+                      memory: "32Mi"
                     limits:
                       memory: "128Mi"

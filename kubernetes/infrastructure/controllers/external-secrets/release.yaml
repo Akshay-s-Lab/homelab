@@ -26,5 +26,15 @@ spec:
     installCRDs: true
     resources:
       requests:
-        cpu: 25m
-        memory: 64Mi
+        cpu: 5m
+        memory: 112Mi
+    webhook:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 112Mi
+    certController:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 80Mi

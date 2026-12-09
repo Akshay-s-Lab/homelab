@@ -25,5 +25,5 @@ spec:
     replicaCount: 1
     resources:
       requests:
-        cpu: 25m
-        memory: 128Mi
+        cpu: 5m
+        memory: 112Mi

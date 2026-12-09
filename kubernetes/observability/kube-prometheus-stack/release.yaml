@@ -50,10 +50,55 @@ spec:
                 key: tls.key
         resources:
           requests:
-            cpu: 100m
-            memory: 512Mi
+            cpu: 40m
+            memory: 672Mi
           limits:
-            memory: 1Gi
+            memory: 1280Mi
+    prometheusOperator:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 80Mi
+      prometheusConfigReloader:
+        resources:
+          requests:
+            cpu: 5m
+            memory: 32Mi
+    kube-state-metrics:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 64Mi
+    prometheus-node-exporter:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 48Mi
+    kubeApiServer:
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+            sourceLabels: [__name__, le]
+          # unused by any rule or dashboard; about half of all series
+          - action: drop
+            regex: (apiserver_watch_list_duration_seconds|etcd_request_duration_seconds|apiserver_storage_list|apiserver_watch_events|apiserver_request_duration_seconds|apiserver_watch_cache|apiserver_request_body_size_bytes|apiserver_response_sizes|informer_processing_latency_seconds|apiserver_admission_controller_admission_duration_seconds|apiserver_flowcontrol_request_execution_seconds|workqueue_work_duration_seconds)_.*|etcd_requests_total|kubernetes_feature_enabled
+            sourceLabels: [__name__]
+    kubelet:
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__, le]
+            regex: (csi_operations|storage_operation_duration)_seconds_bucket;(0.25|2.5|15|25|120|600)(\.0)?
+          - action: drop
+            sourceLabels: [__name__]
+            regex: kubernetes_feature_enabled
+    kubeProxy:
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__]
+            regex: kubernetes_feature_enabled
     kubeEtcd:
       endpoints:
         - 192.168.20.10

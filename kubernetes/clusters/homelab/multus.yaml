@@ -50,8 +50,8 @@ spec:
                   image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick@sha256:e0dafb4a639ade32b6eb8c4aded5bffe9f059b92dd4ad688e6bdaab0d95472d4
                   resources:
                     requests:
-                      cpu: "100m"
-                      memory: "128Mi"
+                      cpu: "5m"
+                      memory: "80Mi"
                     limits:
                       cpu: "100m"
                       memory: "512Mi"

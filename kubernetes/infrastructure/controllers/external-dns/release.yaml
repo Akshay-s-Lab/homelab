@@ -52,5 +52,5 @@ spec:
       - --cloudflare-record-comment=Managed by external-dns
     resources:
       requests:
-        cpu: 20m
-        memory: 64Mi
+        cpu: 5m
+        memory: 80Mi

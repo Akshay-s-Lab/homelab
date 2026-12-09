@@ -26,5 +26,5 @@ spec:
   values:
     resources:
       requests:
-        cpu: 25m
+        cpu: 5m
         memory: 64Mi

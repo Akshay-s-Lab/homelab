@@ -47,7 +47,7 @@ spec:
             spec:
               containers:
                 - name: kube-multus
-                  image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick@sha256:28cf8b63508b40c654377aa853292b44241a2728a7143d3eecedd6a5112d366e
+                  image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick@sha256:9614a0e163ddce1270783b7a29ae0e48b86a75d352fec84ffddd090f2e23f413
                   resources:
                     requests:
                       cpu: "5m"
@@ -57,7 +57,7 @@ spec:
                       memory: "512Mi"
               initContainers:
                 - name: install-multus-binary
-                  image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick@sha256:28cf8b63508b40c654377aa853292b44241a2728a7143d3eecedd6a5112d366e
+                  image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick@sha256:9614a0e163ddce1270783b7a29ae0e48b86a75d352fec84ffddd090f2e23f413
     # Talos ships only flannel's plugins, so Multus cannot find macvlan.
     - target:
         kind: DaemonSet

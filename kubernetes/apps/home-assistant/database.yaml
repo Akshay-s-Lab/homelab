@@ -5,7 +5,7 @@ metadata:
   namespace: home-assistant
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:03e8e8594880bd73b261e6caa9da385adda269b61f1ca9dd94f53e4d1b03c57e
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:9bcb0686d78d4e9cd31e704c30356364d705233284e88c30f219460edf2257bf
   bootstrap:
     initdb:
       database: home_assistant

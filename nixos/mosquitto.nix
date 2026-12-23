@@ -92,6 +92,7 @@ in
         serviceConfig = {
           AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
           CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+          PrivateUsers = lib.mkForce false;
         };
       };
     };

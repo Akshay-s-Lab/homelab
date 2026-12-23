@@ -1,6 +1,30 @@
 # This file is maintained automatically by "terraform init".
 # Manual edits may be lost in future updates.
 
+provider "registry.terraform.io/baptistecdr/controld" {
+  version     = "0.0.9"
+  constraints = "0.0.9"
+  hashes = [
+    "h1:aYFVZzLPTX8gCbQkJpUcM6cV2S3RwfUpQNyOeypeRxI=",
+    "h1:kMXAOI7TgQN0n4dN0l+DMyBlBYv7cPzJ6SimJUZHQE4=",
+    "h1:x3KVvFfj8O3nLsfov9Dt+HNZtbPVR8fylnKoWu7sVtg=",
+    "zh:31fc6140c9b8ef7f5fed5b2e8c5c7013bd9861c0b8714fa9c7039472108014b7",
+    "zh:35a01cfb643896d27720f302eef75f385ecfc30e1907f604d034e0abbf26e98f",
+    "zh:37e283e090bf49f24c58f26c7f355a67277cafaf436dadcbb5eeca40bad839e7",
+    "zh:60a38a359e6e027365056259f972916f7dcc1904950d2431c3238b594c79de9e",
+    "zh:7441968a1710abf67af3fd05518a19e0d18938ea90fe1b2ee9e33b5af787e715",
+    "zh:890df766e9b839623b1f0437355032a3c006226a6c200cd911e15ee1a9014e9f",
+    "zh:ae1c6c61769d4cd54cc666a261d1a58164b6f9c3083f158497a7b2d66153fe5f",
+    "zh:ba842b8be94bdceaa041eafac595529394726ffe63ad4e4ce0ba0cee470ae975",
+    "zh:d3a5c5643f8913e93071d7ef34caf47aac66ec2ee1bf4900799384ff8542b982",
+    "zh:db78200e22968d5464d7c09feca499868080d119ce790e0bff352af72e91189f",
+    "zh:e1fd06185d443f8266a7e3968cd27c098e60731344fad05e538c0de126b72d9e",
+    "zh:eaf9432630315b7eae9f9f1915ee92779a10f7d5a942866c15521d519986d3bd",
+    "zh:f063aad23b1bd72df1155fce1cda05de646846fb255319e7ffeb87b6347f5909",
+    "zh:fa6b6586c3fe5655b3c86ed830eba862b32dd71c2e13449f3c376c2299bfffda",
+  ]
+}
+
 provider "registry.terraform.io/bpg/proxmox" {
   version     = "0.127.0"
   constraints = "~> 0.127"

@@ -45,5 +45,9 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.22"
     }
+    controld = {
+      source  = "baptistecdr/controld"
+      version = "0.0.9"
+    }
   }
 }

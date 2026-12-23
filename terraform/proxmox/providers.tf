@@ -60,3 +60,7 @@ provider "cloudflare" {
   alias     = "token_admin"
   api_token = var.cloudflare_tunnel_api_token
 }
+
+provider "controld" {
+  api_token = var.controld_api_token
+}

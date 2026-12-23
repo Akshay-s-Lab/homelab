@@ -13,22 +13,6 @@ terraform {
       source  = "bpg/proxmox"
       version = "~> 0.127"
     }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.6"
-    }
-    github = {
-      source  = "integrations/github"
-      version = "~> 6.13"
-    }
-    tls = {
-      source  = "hashicorp/tls"
-      version = "~> 4.3"
-    }
-    infisical = {
-      source  = "infisical/infisical"
-      version = "~> 0.20"
-    }
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "~> 5.22"

@@ -111,25 +111,8 @@ variable "proxmox_lb_vlan" {
   default     = 30
 }
 
-variable "github_owner" {
-  description = "GitHub organization that owns the homelab repository."
-  type        = string
-  default     = "Akshay-s-Lab"
-}
-
 variable "controld_api_token" {
   description = "Control D API token that manages the local DNS records."
   type        = string
   sensitive   = true
-}
-
-variable "infisical_host" {
-  description = "Infisical instance URL."
-  type        = string
-}
-
-variable "infisical_auth_method" {
-  description = "How Terraform signs in to Infisical: oidc or universal."
-  type        = string
-  default     = "universal"
 }

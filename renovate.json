@@ -59,6 +59,14 @@
   ],
   "customManagers": [
     {
+      "customType": "regex",
+      "managerFilePatterns": ["nixos/**/*.nix"],
+      "matchStrings": [
+        "image = \"(?<depName>[^:\"]+):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
       "customType": "jsonata",
       "fileFormat": "yaml",
       "managerFilePatterns": ["kubernetes/**/*.yaml", "kubernetes/**/*.yml"],

@@ -59,6 +59,10 @@ in
         ];
         networks = [ "host" ];
         dependsOn = [ "matter-server" ];
+        extraOptions = [
+          "--cap-add=NET_ADMIN"
+          "--cap-add=NET_RAW"
+        ];
       };
 
       matter-server = {

@@ -1,61 +1,78 @@
 # homelab
 
-Home-side infrastructure: the Proxmox hosts on the LAN and the Kubernetes cluster running on them.
+Services that run at home, as NixOS modules, plus the Kubernetes cluster they are moving away from.
 
 The OCI-hosted cluster and its Terraform live separately in
-[cloudlab](https://gitlab.com/KakatkarAkshay/cloudlab).
+[cloudlab](https://github.com/Akshay-s-Lab/cloudlab).
 
 ## Layout
 
 ```
-terraform/proxmox/   Proxmox VE host configuration (network, storage, repositories, PCI mappings)
-kubernetes/          Flux tree for the home cluster
-  apps/
-  clusters/
-  infrastructure/
-  observability/
+flake.nix            Exports nixosModules.default
+nixos/               The services, one file each
+  home.nix           Everything specific to this home: addresses, secrets, and what is enabled
+kubernetes/          Flux tree for the old cluster
+terraform/proxmox/   Proxmox host, Talos cluster, and Cloudflare Tunnel configuration
 ```
 
-## Nodes
+## Machines
 
-| Node      | Address        | Hardware                     | Notes                     |
-| --------- | -------------- | ---------------------------- | ------------------------- |
-| `pve`     | `192.168.20.2` | Intel N150                   | iGPU passed through        |
+| Machine | Address        | Hardware                     | Runs                                       |
+| ------- | -------------- | ---------------------------- | ------------------------------------------ |
+| Yuzu    | `192.168.20.3` | Late 2012 Mac mini, i5-3210M | NixOS with the services in `nixos/`        |
+| `pve`   | `192.168.20.2` | Intel N150                   | Proxmox with the old single-node cluster   |
 
-It sits on VLAN 20 (management), reached through a trunk port on the router, and runs
-`vmbr0` as a vlan-aware bridge carrying VLAN 10 (IoT) and VLAN 20, with the management address on
-`vmbr0.20`.
+Both sit on VLAN 20 (management). Yuzu also joins VLAN 10 (IoT).
+
+## Services
+
+| Service        | Address                                   | Login     |
+| -------------- | ----------------------------------------- | --------- |
+| Home Assistant | `home-assistant.kakatkarakshay.dev`       | Its own   |
+| Node-RED       | `node-red.kakatkarakshay.dev`             | Authentik |
+| BlueBubbles    | `bluebubbles.kakatkarakshay.dev`          | Authentik, except its API |
+| OpenSpeedTest  | `speedtest.kakatkarakshay.dev`            | None      |
+| Matter server  | Local to Yuzu                             |           |
+| Mosquitto      | Local to Yuzu, and `192.168.10.35` for the robot vacuum | Password |
+
+nginx serves every site with one wildcard certificate. Home Assistant keeps its history in PostgreSQL.
+Mosquitto stands in for the robot vacuum's cloud broker, so it accepts the robot's address only and
+uses a ZeroSSL certificate.
+
+## Using it
+
+A NixOS host imports the flake together with sops-nix and points it at its encrypted secrets:
+
+```nix
+{
+  imports = [ inputs.homelab.nixosModules.default ];
+  homelab.secretsDir = ./secrets;
+}
+```
+
+`nixos/home.nix` lists the files that folder must hold. The host names its VLAN interfaces `management`
+and `iot`, and uses systemd-networkd.
+
+Yuzu's configuration lives in a private repository. A change here reaches Yuzu once that repository
+updates its lock file, which happens daily.
+
+To add a service, create `nixos/<service>.nix`, import it in `nixos/default.nix`, and give it a
+subdomain with `homelab.sites.<name>`. List its data in `homelab.backup.paths`.
+
+## Updates
+
+Renovate updates the container images in `nixos/`, pinned by version and digest, and merges them by itself.
+
+## Backups
+
+Restic backs up Home Assistant, its database, Matter, Node-RED, and Mosquitto to Google Drive every
+night at about 03:00 IST. Backups are encrypted, and the last 7 days are kept.
 
 ## Public access behind CGNAT
 
-Cloudflare Tunnel connects outbound from the `cloudflared` namespace to Cloudflare,
-then forwards HTTPS to `traefik.traefik.svc.cluster.local:443`. Two connectors use
-the chart's default pod settings. Origin TLS is verified using the incoming hostname, and Traefik
-continues to enforce the existing application routing and Authentik middleware.
-
-Terraform manages the tunnel, remote ingress configuration, and the proxied
-`homelab-gateway.kakatkarakshay.dev` CNAME. ExternalDNS continues to point application
-hostnames at this gateway; no wildcard DNS record is created.
-
-Supply `TF_VAR_cloudflare_tunnel_api_token` locally or the masked GitLab CI variable
-`TF_VAR_CLOUDFLARE_TUNNEL_API_TOKEN`. This management token needs **Account → API Tokens →
-Edit** on the account identified by `cloudflare_account_id`. Terraform uses it to
-create a dedicated account token with **Cloudflare Tunnel Write** permission.
-DNS changes use the
-existing separate DNS token. The old public-IP CI variable is no longer needed.
-
-The connector runs through Flux using Cloudflare's official
-`cloudflare-tunnel-remote` chart, with a pinned cloudflared image. The connector
-token is stored in Infisical at `/platform/cloudflare/TUNNEL_TOKEN` and synchronized
-by External Secrets into `flux-system/cloudflared-helm-token`. Flux supplies the
-token through `valuesFrom`; the chart creates the runtime secret in `cloudflared`.
-The official chart also stores the supplied token in Helm release metadata, so
-access to Helm release secrets must be restricted. For initial deployment, create the tunnel
-and token before deploying the connectors, verify that connectors are ready, then
-change the gateway DNS record to the tunnel CNAME.
-
-Public uploads are subject to Cloudflare plan limits; use local access or Tailscale
-for uploads that exceed them.
+A Cloudflare Tunnel connects outbound to Cloudflare and forwards HTTPS to Yuzu, verifying its
+certificate. Its connectors still run in the old cluster. Terraform manages the tunnel and the
+`homelab-gateway.kakatkarakshay.dev` record that public hostnames point at.
 
 ## State backend
 
@@ -64,10 +81,6 @@ at `terraform init` time via `-backend-config`; see the workflow in `.github/wor
 
 ## CI
 
-`terraform.yml` plans on pull requests and applies on pushes to `main`. The runner joins Tailscale
-to reach the home network, so these repository secrets and variables must be set:
-
-| Kind     | Name                                                                                                            |
-| -------- | --------------------------------------------------------------------------------------------------------------- |
-| Secrets  | `TF_VAR_PROXMOX_API_TOKEN`, `TF_VAR_OCI_PRIVATE_KEY`, `TF_VAR_TENANCY_1_OCID`, `TF_VAR_TENANCY_1_USER_OCID`, `TAILSCALE_OAUTH_CLIENT_ID` |
-| Variables | `TF_VAR_OCI_FINGERPRINT`, `TAILSCALE_AUDIENCE`                                                                  |
+`terraform.yml` plans on pull requests and applies on pushes to `main`. It runs on the
+`homelab-infra` runner, which sits on the home network. The secrets and variables it needs are
+listed in the workflow's `env` block.

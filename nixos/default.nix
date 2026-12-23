@@ -6,6 +6,7 @@
     ./backup.nix
     ./bluebubbles.nix
     ./home-assistant.nix
+    ./home.nix
     ./ingress.nix
     ./mosquitto.nix
     ./node-red.nix

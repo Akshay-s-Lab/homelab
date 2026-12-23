@@ -1,0 +1,82 @@
+{ config, lib, ... }:
+
+let
+  brokerAddress = "192.168.10.35";
+  secretPath = name: config.sops.secrets.${name}.path;
+in
+{
+  options.homelab.secretsDir = lib.mkOption {
+    type = lib.types.path;
+    description = "Folder of sops-encrypted files, named as listed in sops.secrets below.";
+  };
+
+  config = {
+    sops.secrets =
+      lib.genAttrs
+        [
+          "authentik-outpost-token"
+          "cloudflare-api-token"
+          "google-assistant.json"
+          "mosquitto-homeassistant"
+          "mosquitto-nodered"
+          "rclone.conf"
+          "restic-password"
+          "zerossl.env"
+        ]
+        (name: {
+          sopsFile = config.homelab.secretsDir + "/${name}";
+          format = "binary";
+        });
+
+    sops.templates."authentik-outpost.env" = {
+      content = "AUTHENTIK_TOKEN=${config.sops.placeholder.authentik-outpost-token}\n";
+      restartUnits = [ "podman-authentik-outpost.service" ];
+    };
+
+    homelab = {
+      interface = "management";
+      iotInterface = "iot";
+      listenAddresses = [
+        "127.0.0.1"
+        "192.168.20.3"
+      ];
+      tunnelAddresses = [
+        "127.0.0.1"
+        "192.168.20.10"
+      ];
+
+      secrets = {
+        cloudflareApiToken = secretPath "cloudflare-api-token";
+        authentikOutpostEnv = config.sops.templates."authentik-outpost.env".path;
+      };
+
+      homeAssistant = {
+        enable = true;
+        googleServiceAccount = secretPath "google-assistant.json";
+      };
+
+      nodeRed.enable = true;
+
+      mosquitto = {
+        enable = true;
+        robotId = "/hEA7OEshlx/6430398efcad4c54b980592238d638cb";
+        robotAddress = "192.168.10.239";
+        robotListenAddress = brokerAddress;
+        passwordFiles = {
+          homeassistant = secretPath "mosquitto-homeassistant";
+          nodered = secretPath "mosquitto-nodered";
+        };
+        zerosslEnv = secretPath "zerossl.env";
+      };
+
+      backup = {
+        enable = true;
+        repository = "rclone:gdrive:yuzu";
+        rcloneConfigFile = secretPath "rclone.conf";
+        passwordFile = secretPath "restic-password";
+      };
+    };
+
+    systemd.network.networks."30-iot".address = [ "${brokerAddress}/24" ];
+  };
+}

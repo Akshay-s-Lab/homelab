@@ -74,6 +74,7 @@ in
 
     security.acme.certs.${certName} = {
       server = zerossl;
+      keyType = "rsa2048";
       dnsProvider = "cloudflare";
       credentialFiles.CLOUDFLARE_DNS_API_TOKEN_FILE = config.homelab.secrets.cloudflareApiToken;
       group = "mosquitto";

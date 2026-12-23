@@ -83,7 +83,15 @@ in
       podman-matter-server.preStart = lib.mkAfter "rm -f ${matterDir}/matter.lock";
     };
 
-    networking.firewall.interfaces.${config.homelab.iotInterface}.allowedUDPPorts = [ 5353 ];
+    networking.firewall.interfaces.${config.homelab.iotInterface} = {
+      allowedUDPPorts = [ 5353 ];
+      allowedUDPPortRanges = [
+        {
+          from = 32768;
+          to = 60999;
+        }
+      ];
+    };
 
     homelab = {
       sites.home-assistant.upstream = "http://127.0.0.1:8123";

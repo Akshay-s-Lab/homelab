@@ -90,6 +90,10 @@ in
       defaultListenAddresses = cfg.listenAddresses;
       recommendedProxySettings = true;
       recommendedTlsSettings = true;
+      commonHttpConfig = ''
+        ${lib.concatMapStrings (address: "set_real_ip_from ${address};\n") cfg.tunnelAddresses}
+        real_ip_header CF-Connecting-IP;
+      '';
       virtualHosts = {
         _ = {
           default = true;

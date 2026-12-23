@@ -29,6 +29,11 @@
       type = lib.types.listOf lib.types.str;
       description = "Addresses the web server listens on.";
     };
+    tunnelAddresses = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ "127.0.0.1" ];
+      description = "Addresses the Cloudflare tunnel connects from.";
+    };
     iotInterface = lib.mkOption {
       type = lib.types.str;
       description = "Network interface on the IoT network.";

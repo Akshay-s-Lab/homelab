@@ -5,7 +5,6 @@
     ./authentik-outpost.nix
     ./bluebubbles.nix
     ./ingress.nix
-    ./jiotv.nix
     ./openspeedtest.nix
   ];
 

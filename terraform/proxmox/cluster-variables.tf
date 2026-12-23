@@ -44,18 +44,6 @@ variable "cluster_nodes" {
       machine    = "q35"
       bios       = "ovmf"
     }
-    worker = {
-      host       = "pve-mac"
-      role       = "worker"
-      address    = "192.168.20.11/24"
-      lb_address = "192.168.30.3/24"
-      lb_mac     = "bc:24:11:30:00:11"
-      iot_mac    = "bc:24:11:10:00:11"
-      memory     = 12288
-      disk       = 320
-      machine    = "pc"
-      bios       = "seabios"
-    }
   }
 
   validation {

@@ -17,7 +17,6 @@ resource "proxmox_network_linux_vlan" "management" {
   gateway   = var.proxmox_bridge_gateway
 }
 
-# Storage definitions are cluster-wide; both nodes share the pve/data thin pool layout.
 resource "proxmox_storage_directory" "local" {
   id      = "local"
   path    = "/var/lib/vz"

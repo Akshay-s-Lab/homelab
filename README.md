@@ -21,9 +21,8 @@ kubernetes/          Flux tree for the home cluster
 | Node      | Address        | Hardware                     | Notes                     |
 | --------- | -------------- | ---------------------------- | ------------------------- |
 | `pve`     | `192.168.20.2` | Intel N150                   | iGPU passed through        |
-| `pve-mac` | `192.168.20.3` | Late 2012 Mac Mini, i5-3210M | 2 cores / 4 threads        |
 
-Both sit on VLAN 20 (management), reached through trunk ports on the router. Each host runs
+It sits on VLAN 20 (management), reached through a trunk port on the router, and runs
 `vmbr0` as a vlan-aware bridge carrying VLAN 10 (IoT) and VLAN 20, with the management address on
 `vmbr0.20`.
 

@@ -14,9 +14,6 @@ variable "proxmox_nodes" {
     pve = {
       bridge_address = "192.168.20.2/24"
     }
-    pve-mac = {
-      bridge_address = "192.168.20.3/24"
-    }
   }
 
   validation {
@@ -34,12 +31,7 @@ variable "proxmox_enterprise_repos" {
   description = "Enterprise apt source files to keep disabled, per node. Fresh installs ship these enabled and error without a subscription."
   type        = map(list(string))
 
-  default = {
-    pve-mac = [
-      "/etc/apt/sources.list.d/pve-enterprise.sources",
-      "/etc/apt/sources.list.d/ceph.sources",
-    ]
-  }
+  default = {}
 
   validation {
     condition     = alltrue([for node in keys(var.proxmox_enterprise_repos) : contains(keys(var.proxmox_nodes), node)])

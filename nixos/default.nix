@@ -11,6 +11,7 @@
     ./mosquitto.nix
     ./node-red.nix
     ./openspeedtest.nix
+    ./tunnel.nix
   ];
 
   options.homelab = {
@@ -47,6 +48,10 @@
       authentikOutpostEnv = lib.mkOption {
         type = lib.types.path;
         description = "Environment file that sets AUTHENTIK_TOKEN.";
+      };
+      tunnelCredentials = lib.mkOption {
+        type = lib.types.path;
+        description = "Credentials file of the Cloudflare tunnel, whose routes Terraform manages.";
       };
     };
   };

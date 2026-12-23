@@ -37,20 +37,3 @@ resource "cloudflare_dns_record" "site" {
   ttl     = 1
   proxied = true
 }
-
-import {
-  for_each = local.local_records
-  to       = controld_custom_rule.local[each.key]
-  id       = "${local.controld_profile}/${each.key}"
-}
-
-import {
-  for_each = {
-    bluebubbles    = "3a7c5c913930a35156c90fe9341e178b"
-    home-assistant = "e4a0f715108681cdadd857fd340f6576"
-    node-red       = "2421fef558f44c7eda2d02a7a9c256f8"
-    speedtest      = "55569bc39fb15986a558aa012f4003cd"
-  }
-  to = cloudflare_dns_record.site[each.key]
-  id = "${var.cloudflare_zone_id}/${each.value}"
-}

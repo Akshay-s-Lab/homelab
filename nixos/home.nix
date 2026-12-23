@@ -21,6 +21,7 @@ in
           "mosquitto-nodered"
           "rclone.conf"
           "restic-password"
+          "tunnel-credentials.json"
           "zerossl.env"
         ]
         (name: {
@@ -42,12 +43,14 @@ in
       ];
       tunnelAddresses = [
         "127.0.0.1"
+        "192.168.20.3"
         "192.168.20.10"
       ];
 
       secrets = {
         cloudflareApiToken = secretPath "cloudflare-api-token";
         authentikOutpostEnv = config.sops.templates."authentik-outpost.env".path;
+        tunnelCredentials = secretPath "tunnel-credentials.json";
       };
 
       homeAssistant = {

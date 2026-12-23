@@ -30,20 +30,6 @@ resource "infisical_identity_universal_auth_client_secret" "external_secrets" {
   description = "external-secrets operator"
 }
 
-resource "kubernetes_secret_v1" "infisical_eso" {
-  depends_on = [flux_bootstrap_git.this]
-
-  metadata {
-    name      = "infisical-universal-auth"
-    namespace = "flux-system"
-  }
-
-  data = {
-    clientId     = infisical_identity_universal_auth_client_secret.external_secrets.client_id
-    clientSecret = infisical_identity_universal_auth_client_secret.external_secrets.client_secret
-  }
-}
-
 resource "infisical_secret" "cloudflare_api_token" {
   workspace_id = infisical_project.homelab.id
   env_slug     = var.infisical_environment_slug

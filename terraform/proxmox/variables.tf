@@ -83,12 +83,6 @@ variable "proxmox_iot_vlan" {
   }
 }
 
-variable "tailscale_client_secret" {
-  description = "Tailscale OAuth client secret used as the node auth key; tags come from --advertise-tags."
-  type        = string
-  sensitive   = true
-}
-
 variable "cloudflare_zone" {
   description = "Cloudflare DNS zone the homelab publishes into."
   type        = string
@@ -109,4 +103,16 @@ variable "cloudflare_tunnel_api_token" {
   description = "Cloudflare API token with Account API Tokens Write permission to manage the dedicated tunnel token."
   type        = string
   sensitive   = true
+}
+
+variable "proxmox_lb_vlan" {
+  description = "VLAN formerly used for load balancer addresses; the bridge still carries it."
+  type        = number
+  default     = 30
+}
+
+variable "github_owner" {
+  description = "GitHub organization that owns the homelab repository."
+  type        = string
+  default     = "Akshay-s-Lab"
 }

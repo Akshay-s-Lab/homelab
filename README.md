@@ -1,6 +1,6 @@
 # homelab
 
-Services that run at home, as NixOS modules, plus the Kubernetes cluster they are moving away from.
+Services that run at home, as NixOS modules.
 
 The OCI-hosted cluster and its Terraform live separately in
 [cloudlab](https://github.com/Akshay-s-Lab/cloudlab).
@@ -11,8 +11,7 @@ The OCI-hosted cluster and its Terraform live separately in
 flake.nix            Exports nixosModules.default
 nixos/               The services, one file each
   home.nix           Everything specific to this home: addresses, secrets, and what is enabled
-kubernetes/          Flux tree for the old cluster
-terraform/proxmox/   Proxmox host, Talos cluster, and Cloudflare Tunnel configuration
+terraform/proxmox/   Proxmox host, DNS records, and Cloudflare Tunnel routes
 ```
 
 ## Machines
@@ -20,7 +19,7 @@ terraform/proxmox/   Proxmox host, Talos cluster, and Cloudflare Tunnel configur
 | Machine | Address        | Hardware                     | Runs                                       |
 | ------- | -------------- | ---------------------------- | ------------------------------------------ |
 | Yuzu    | `192.168.20.3` | Late 2012 Mac mini, i5-3210M | NixOS with the services in `nixos/`        |
-| `pve`   | `192.168.20.2` | Intel N150                   | Proxmox with the old single-node cluster   |
+| `pve`   | `192.168.20.2` | Intel N150                   | Proxmox, with nothing on it yet            |
 
 Both sit on VLAN 20 (management). Yuzu also joins VLAN 10 (IoT).
 
@@ -57,7 +56,7 @@ Yuzu's configuration lives in a private repository. A change here reaches Yuzu o
 updates its lock file, which happens daily.
 
 To add a service, create `nixos/<service>.nix`, import it in `nixos/default.nix`, and give it a
-subdomain with `homelab.sites.<name>`. List its data in `homelab.backup.paths`.
+subdomain with `homelab.sites.<name>`. Add the same name to `sites` in `terraform/proxmox/dns.tf`. List its data in `homelab.backup.paths`.
 
 ## Updates
 
@@ -71,8 +70,8 @@ night at about 03:00 IST. Backups are encrypted, and the last 7 days are kept.
 ## Public access behind CGNAT
 
 A Cloudflare Tunnel connects outbound to Cloudflare and forwards HTTPS to Yuzu, verifying its
-certificate. Its connectors still run in the old cluster. Terraform manages the tunnel and the
-`homelab-gateway.kakatkarakshay.dev` record that public hostnames point at.
+certificate. Terraform manages the tunnel's routes and every DNS record, in
+`terraform/proxmox/homelab-gateway.tf` and `terraform/proxmox/dns.tf`.
 
 ## State backend
 

@@ -4,12 +4,10 @@ on:
   pull_request:
     paths:
       - "terraform/proxmox/**"
-      - "cluster-versions.json"
   push:
     branches: [main]
     paths:
       - "terraform/proxmox/**"
-      - "cluster-versions.json"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +35,6 @@ jobs:
       TF_VAR_tenancy_1_user_ocid: ${{ secrets.TF_VAR_TENANCY_1_USER_OCID }}
       TF_VAR_proxmox_api_token: ${{ secrets.TF_VAR_PROXMOX_API_TOKEN }}
       TF_VAR_github_owner: ${{ github.repository_owner }}
-      TF_VAR_github_repository: ${{ github.event.repository.name }}
       TF_VAR_infisical_auth_method: oidc
       TF_VAR_infisical_host: ${{ vars.TF_VAR_INFISICAL_HOST }}
       TF_VAR_infisical_org_id: ${{ vars.TF_VAR_INFISICAL_ORG_ID }}
@@ -48,7 +45,6 @@ jobs:
       TF_VAR_cloudflare_zone: ${{ vars.TF_VAR_CLOUDFLARE_ZONE }}
       TF_VAR_cloudflare_zone_id: ${{ vars.TF_VAR_CLOUDFLARE_ZONE_ID }}
       TF_VAR_cloudflare_tunnel_api_token: ${{ secrets.TF_VAR_CLOUDFLARE_TUNNEL_API_TOKEN }}
-      TF_VAR_tailscale_client_secret: ${{ secrets.TF_VAR_TAILSCALE_CLIENT_SECRET }}
       INFISICAL_MACHINE_IDENTITY_ID: ${{ vars.INFISICAL_MACHINE_IDENTITY_ID }}
 
     steps:

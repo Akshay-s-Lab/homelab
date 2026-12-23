@@ -8,31 +8,6 @@ provider "proxmox" {
   insecure  = true
 }
 
-provider "kubernetes" {
-  host                   = local.cluster_endpoint
-  cluster_ca_certificate = base64decode(talos_cluster_kubeconfig.this.kubernetes_client_configuration.ca_certificate)
-  client_certificate     = base64decode(talos_cluster_kubeconfig.this.kubernetes_client_configuration.client_certificate)
-  client_key             = base64decode(talos_cluster_kubeconfig.this.kubernetes_client_configuration.client_key)
-}
-
-provider "flux" {
-  kubernetes = {
-    host                   = local.cluster_endpoint
-    cluster_ca_certificate = base64decode(talos_cluster_kubeconfig.this.kubernetes_client_configuration.ca_certificate)
-    client_certificate     = base64decode(talos_cluster_kubeconfig.this.kubernetes_client_configuration.client_certificate)
-    client_key             = base64decode(talos_cluster_kubeconfig.this.kubernetes_client_configuration.client_key)
-  }
-
-  git = {
-    url    = "ssh://git@github.com/${var.github_owner}/${var.github_repository}.git"
-    branch = "main"
-    ssh = {
-      username    = "git"
-      private_key = tls_private_key.flux.private_key_openssh
-    }
-  }
-}
-
 provider "github" {
   owner = var.github_owner
 }

@@ -22,6 +22,16 @@ spec:
   upgrade:
     remediation:
       retries: 5
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: home-assistant
+            patch: |
+              - op: add
+                path: /spec/replicas
+                value: 0
   values:
     image:
       repository: ghcr.io/home-assistant/home-assistant

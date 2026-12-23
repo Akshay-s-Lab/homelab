@@ -96,7 +96,7 @@ metadata:
   name: mosquitto
   namespace: home-assistant
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:

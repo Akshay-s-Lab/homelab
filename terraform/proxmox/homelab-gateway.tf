@@ -46,7 +46,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
     ingress = [
       {
         hostname = "*.${var.cloudflare_zone}"
-        service  = "https://traefik.traefik.svc.cluster.local:443"
+        service  = "https://192.168.20.3:443"
         origin_request = {
           match_sn_ito_host = true
           no_tls_verify     = false

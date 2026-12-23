@@ -56,17 +56,3 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
     ]
   }
 }
-
-data "cloudflare_zero_trust_tunnel_cloudflared_token" "homelab" {
-  provider   = cloudflare.tunnel
-  account_id = var.cloudflare_account_id
-  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
-}
-
-resource "infisical_secret" "cloudflared_token" {
-  workspace_id = infisical_project.homelab.id
-  env_slug     = var.infisical_environment_slug
-  folder_path  = "/platform/cloudflare"
-  name         = "TUNNEL_TOKEN"
-  value        = data.cloudflare_zero_trust_tunnel_cloudflared_token.homelab.token
-}

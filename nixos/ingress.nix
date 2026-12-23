@@ -87,6 +87,7 @@ in
 
     services.nginx = {
       enable = true;
+      defaultListenAddresses = cfg.listenAddresses;
       recommendedProxySettings = true;
       recommendedTlsSettings = true;
       virtualHosts = {

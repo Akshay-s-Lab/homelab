@@ -3,8 +3,12 @@
 {
   imports = [
     ./authentik-outpost.nix
+    ./backup.nix
     ./bluebubbles.nix
+    ./home-assistant.nix
     ./ingress.nix
+    ./mosquitto.nix
+    ./node-red.nix
     ./openspeedtest.nix
   ];
 
@@ -20,6 +24,14 @@
     interface = lib.mkOption {
       type = lib.types.str;
       description = "Network interface that serves HTTP and HTTPS.";
+    };
+    listenAddresses = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      description = "Addresses the web server listens on.";
+    };
+    iotInterface = lib.mkOption {
+      type = lib.types.str;
+      description = "Network interface on the IoT network.";
     };
     secrets = {
       cloudflareApiToken = lib.mkOption {

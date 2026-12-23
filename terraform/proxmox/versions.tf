@@ -13,17 +13,9 @@ terraform {
       source  = "bpg/proxmox"
       version = "~> 0.127"
     }
-    talos = {
-      source  = "siderolabs/talos"
-      version = "~> 0.12.0"
-    }
     random = {
       source  = "hashicorp/random"
       version = "~> 3.6"
-    }
-    flux = {
-      source  = "fluxcd/flux"
-      version = "~> 1.9"
     }
     github = {
       source  = "integrations/github"
@@ -32,10 +24,6 @@ terraform {
     tls = {
       source  = "hashicorp/tls"
       version = "~> 4.3"
-    }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 3.0"
     }
     infisical = {
       source  = "infisical/infisical"

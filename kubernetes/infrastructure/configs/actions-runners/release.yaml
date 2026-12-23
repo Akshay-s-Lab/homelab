@@ -46,13 +46,6 @@ spec:
       spec:
         nodeSelector:
           kubernetes.io/hostname: driving-goldfish
-        containers:
-          - name: runner
-            image: ghcr.io/falcondev-oss/actions-runner:2.339.0@sha256:5c1f597587c308bd4a2f2106e9e5eb54c2747baf58dfd3b40241fb94c8034de4
-            command: ["/home/runner/run.sh"]
-            env:
-              - name: CUSTOM_ACTIONS_RESULTS_URL
-                value: http://gha-cache.gha-cache.svc.cluster.local:3000/
     controllerServiceAccount:
       namespace: arc-systems
       name: arc-gha-rs-controller

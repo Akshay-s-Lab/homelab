@@ -11,6 +11,11 @@ in
 {
   options.homelab.alerts = {
     enable = lib.mkEnableOption "phone alerts through Home Assistant when a service fails";
+    ignoredServices = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Services whose failures are not worth an alert.";
+    };
     command = lib.mkOption {
       type = lib.types.package;
       readOnly = true;
@@ -47,7 +52,9 @@ in
         [Unit]
         OnFailure=homelab-alert@%p.service
       '')
-      (pkgs.writeTextDir "etc/systemd/system/homelab-alert@.service.d/alert.conf" "")
-    ];
+    ]
+    ++ map (name: pkgs.writeTextDir "etc/systemd/system/${name}.service.d/alert.conf" "") (
+      [ "homelab-alert@" ] ++ cfg.ignoredServices
+    );
   };
 }

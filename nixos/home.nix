@@ -52,6 +52,8 @@ in
         tunnelCredentials = secretPath "tunnel-credentials.json";
       };
 
+      alerts.enable = true;
+
       homeAssistant = {
         enable = true;
         googleServiceAccount = secretPath "google-assistant.json";

@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./alerts.nix
     ./authentik-outpost.nix
     ./backup.nix
     ./bluebubbles.nix

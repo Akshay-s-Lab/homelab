@@ -38,6 +38,7 @@ in
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       path = [ pkgs.openssh ];
+      restartIfChanged = false;
       environment = {
         ROUTER = cfg.router;
         ROUTER_KNOWN_HOSTS = pkgs.writeText "router-known-hosts" "${lib.last (lib.splitString "@" cfg.router)} ${cfg.routerHostKey}\n";

@@ -18,6 +18,7 @@ in
           "cloudflare-api-token"
           "google-assistant.json"
           "home-vpn-api-key.pem"
+          "home-vpn-github-token"
           "home-vpn-router-key"
           "home-vpn.json"
           "mosquitto-homeassistant"
@@ -59,6 +60,7 @@ in
         settingsFile = secretPath "home-vpn.json";
         apiKeyFile = secretPath "home-vpn-api-key.pem";
         routerKeyFile = secretPath "home-vpn-router-key";
+        githubTokenFile = secretPath "home-vpn-github-token";
       };
 
       homeAssistant = {

@@ -3,11 +3,11 @@ name: Terraform
 on:
   pull_request:
     paths:
-      - "terraform/proxmox/**"
+      - "terraform/homelab/**"
   push:
     branches: [main]
     paths:
-      - "terraform/proxmox/**"
+      - "terraform/homelab/**"
   workflow_dispatch:
 
 permissions:
@@ -18,12 +18,12 @@ concurrency:
   queue: max
 
 jobs:
-  proxmox:
-    name: ${{ github.event_name == 'pull_request' && 'Proxmox Plan' || 'Proxmox Plan and Apply' }}
+  homelab:
+    name: ${{ github.event_name == 'pull_request' && 'Plan' || 'Plan and Apply' }}
     runs-on: homelab-infra
     defaults:
       run:
-        working-directory: terraform/proxmox
+        working-directory: terraform/homelab
 
     env:
       TF_IN_AUTOMATION: "true"
@@ -32,7 +32,6 @@ jobs:
       TF_VAR_oci_private_key: ${{ secrets.TF_VAR_OCI_PRIVATE_KEY }}
       TF_VAR_tenancy_1_ocid: ${{ secrets.TF_VAR_TENANCY_1_OCID }}
       TF_VAR_tenancy_1_user_ocid: ${{ secrets.TF_VAR_TENANCY_1_USER_OCID }}
-      TF_VAR_proxmox_api_token: ${{ secrets.TF_VAR_PROXMOX_API_TOKEN }}
       TF_VAR_controld_api_token: ${{ secrets.TF_VAR_CONTROLD_API_TOKEN }}
       TF_VAR_cloudflare_zone: ${{ vars.TF_VAR_CLOUDFLARE_ZONE }}
       TF_VAR_cloudflare_zone_id: ${{ vars.TF_VAR_CLOUDFLARE_ZONE_ID }}
@@ -51,9 +50,6 @@ jobs:
         run: |
           install -m 600 /dev/null "$RUNNER_TEMP/oci_api_key.pem"
           printf '%s' "$TF_VAR_oci_private_key" > "$RUNNER_TEMP/oci_api_key.pem"
-
-      - name: Verify Proxmox network access
-        run: curl --insecure --silent --show-error --output /dev/null --connect-timeout 10 https://192.168.20.2:8006/api2/json/version
 
       - name: Check formatting
         run: terraform fmt -check -recursive

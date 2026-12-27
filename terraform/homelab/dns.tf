@@ -2,13 +2,13 @@ locals {
   controld_profile = "512900pnqviln"
   controld_folder  = 3
 
-  yuzu   = "192.168.20.3"
+  server = "192.168.20.2"
   broker = "192.168.10.35"
 
   sites = toset(["bluebubbles", "home-assistant", "node-red", "speedtest"])
 
   local_records = merge(
-    { for site in local.sites : "${site}.${var.cloudflare_zone}" => local.yuzu },
+    { for site in local.sites : "${site}.${var.cloudflare_zone}" => local.server },
     {
       "mqtt.narwaltech.com"   = local.broker
       "*-mqtt.narwaltech.com" = local.broker

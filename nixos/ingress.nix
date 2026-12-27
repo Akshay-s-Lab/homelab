@@ -20,15 +20,16 @@ let
   '';
 
   authLocations = {
-    "/outpost.goauthentik.io".extraConfig = ''
-      proxy_pass ${outpost}/outpost.goauthentik.io;
-      proxy_set_header Host $host;
-      proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
-      add_header Set-Cookie $auth_cookie;
-      auth_request_set $auth_cookie $upstream_http_set_cookie;
-      proxy_pass_request_body off;
-      proxy_set_header Content-Length "";
-    '';
+    "/outpost.goauthentik.io" = {
+      proxyPass = "${outpost}/outpost.goauthentik.io";
+      extraConfig = ''
+        proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
+        add_header Set-Cookie $auth_cookie;
+        auth_request_set $auth_cookie $upstream_http_set_cookie;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+      '';
+    };
     "@goauthentik_proxy_signin".extraConfig = ''
       internal;
       add_header Set-Cookie $auth_cookie;

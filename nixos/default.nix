@@ -7,6 +7,7 @@
     ./backup.nix
     ./bluebubbles.nix
     ./home-assistant.nix
+    ./home-vpn.nix
     ./home.nix
     ./ingress.nix
     ./mosquitto.nix

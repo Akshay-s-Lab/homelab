@@ -17,6 +17,9 @@ in
           "authentik-outpost-token"
           "cloudflare-api-token"
           "google-assistant.json"
+          "home-vpn-api-key.pem"
+          "home-vpn-router-key"
+          "home-vpn.json"
           "mosquitto-homeassistant"
           "mosquitto-nodered"
           "rclone.conf"
@@ -53,6 +56,14 @@ in
       };
 
       alerts.enable = true;
+
+      homeVpn = {
+        enable = true;
+        routerHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN8EsjCDMbTnEwI9ScNqTtF74RaKKaQGZGeUhc2HY5i+";
+        settingsFile = secretPath "home-vpn.json";
+        apiKeyFile = secretPath "home-vpn-api-key.pem";
+        routerKeyFile = secretPath "home-vpn-router-key";
+      };
 
       homeAssistant = {
         enable = true;

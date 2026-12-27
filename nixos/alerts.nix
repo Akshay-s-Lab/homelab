@@ -11,6 +11,11 @@ in
 {
   options.homelab.alerts = {
     enable = lib.mkEnableOption "phone alerts through Home Assistant when a service fails";
+    url = lib.mkOption {
+      type = lib.types.str;
+      default = "http://127.0.0.1:8123/api/webhook/homelab-alert";
+      description = "Home Assistant webhook that receives the alerts.";
+    };
     ignoredServices = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -27,7 +32,7 @@ in
           curl --fail --silent --show-error \
             --retry 20 --retry-delay 15 --retry-all-errors \
             --data-urlencode "message=$1" \
-            http://127.0.0.1:8123/api/webhook/homelab-alert
+            ${cfg.url}
         '';
       };
     };

@@ -6,6 +6,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import oci
@@ -125,7 +126,7 @@ class Tenancy:
 def router(endpoints=None):
     lines = "".join(f"{name} {address}\n" for name, address in sorted((endpoints or {}).items()))
     answer = subprocess.run(
-        ["ssh", "-i", CREDENTIALS / "router-key", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+        ["ssh", "-T", "-i", CREDENTIALS / "router-key", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
          "-o", f"UserKnownHostsFile={os.environ['ROUTER_KNOWN_HOSTS']}", os.environ["ROUTER"]],
         input=lines, text=True, stdout=subprocess.PIPE, check=True, timeout=60).stdout
     return dict(line.split() for line in answer.splitlines())
@@ -154,7 +155,9 @@ def main():
         state = {"address": address}
 
     tenancies = [Tenancy(settings) for settings in json.loads((CREDENTIALS / "settings").read_text())]
-    picked = [(tenancy, *tenancy.pick(address)) for tenancy in tenancies]
+    with ThreadPoolExecutor() as pool:
+        choices = list(pool.map(lambda tenancy: tenancy.pick(address), tenancies))
+    picked = [(tenancy, *choice) for tenancy, choice in zip(tenancies, choices)]
     endpoints = {name: at for _, _, found in picked for name, at in found.items()}
     if router() != endpoints:
         print("pointing the router at the new tunnels", flush=True)

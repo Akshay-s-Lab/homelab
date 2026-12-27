@@ -42,11 +42,7 @@ in
       iotInterface = "iot";
       listenAddresses = [
         "127.0.0.1"
-        "192.168.20.3"
-      ];
-      tunnelAddresses = [
-        "127.0.0.1"
-        "192.168.20.3"
+        config.homelab.address
       ];
 
       secrets = {
@@ -86,7 +82,7 @@ in
 
       backup = {
         enable = true;
-        repository = "rclone:gdrive:yuzu";
+        repository = "rclone:gdrive:${lib.toLower config.networking.hostName}";
         rcloneConfigFile = secretPath "rclone.conf";
         passwordFile = secretPath "restic-password";
       };

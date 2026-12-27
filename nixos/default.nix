@@ -29,6 +29,10 @@
       type = lib.types.str;
       description = "Network interface that serves HTTP and HTTPS.";
     };
+    address = lib.mkOption {
+      type = lib.types.str;
+      description = "Address of the host on the management network.";
+    };
     listenAddresses = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       description = "Addresses the web server listens on.";

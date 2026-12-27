@@ -40,6 +40,8 @@ in
       '';
     };
 
+    hardware.bluetooth.enable = true;
+
     systemd.tmpfiles.rules = [
       "d ${dataDir} 0700 root root -"
       "d ${matterDir} 0700 ${matterUid} ${matterUid} -"
@@ -55,6 +57,7 @@ in
         volumes = [
           "${dataDir}:/config"
           "/run/postgresql:/run/postgresql"
+          "/run/dbus:/run/dbus:ro"
           "${cfg.googleServiceAccount}:/secrets/google-assistant/service_account.json:ro"
         ];
         networks = [ "host" ];

@@ -1,5 +1,5 @@
 provider "cloudflare" {
-  api_token = data.terraform_remote_state.cloudlab.outputs.cloudflare_api_token
+  api_token = cloudflare_account_token.homelab_dns.value
 }
 
 provider "cloudflare" {

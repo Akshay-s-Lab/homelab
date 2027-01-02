@@ -6,6 +6,9 @@ terraform {
     namespace = "bms1yohq0tse"
     key       = "cloudlab/proxmox.tfstate"
     region    = "ap-mumbai-1"
+
+    auth                = "SecurityToken"
+    config_file_profile = "tenancy-1"
   }
 
   required_providers {

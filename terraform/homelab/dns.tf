@@ -37,3 +37,19 @@ resource "cloudflare_dns_record" "site" {
   ttl     = 1
   proxied = true
 }
+
+data "controld_profile" "roaming" {
+  name = "Roaming Shield"
+}
+
+resource "controld_custom_rule" "block_sift" {
+  for_each = {
+    home    = local.controld_profile
+    roaming = data.controld_profile.roaming.id
+  }
+
+  profile_id = each.value
+  hostname   = "s-cdn.anthropic.com"
+  do         = 0
+  status     = true
+}

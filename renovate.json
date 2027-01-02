@@ -12,6 +12,13 @@
     {
       "matchCurrentVersion": "/-(alpha|beta|rc|pre)/",
       "automerge": false
+    },
+    {
+      "description": "Handles Oracle sessions, so a person reviews each update",
+      "matchDepNames": [
+        "gtrevorrow/oci-token-exchange-action"
+      ],
+      "automerge": false
     }
   ],
   "customManagers": [
